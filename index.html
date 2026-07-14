@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>丁禹勝 Vincent Ting｜數位名帖・大師版</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1EEF6; --ink:#2A2233; --ink-soft:#6B6178; --line:#DCD6E2;
+  --c1:#31175C; --c2:#150A2E; --acc:#C084FC; --mark:#E24FB4;
+  --txt:#F7F3FD; --sub:#B9A8D6; --foot:#F5EFFA; --gbtn:#3A1D66;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',sans-serif;background:
+  radial-gradient(120% 90% at 50% -20%, #FFFFFF 0%, var(--bg) 55%);
+  color:var(--ink);min-height:100dvh;padding-bottom:100px;transition:background .4s}
+.wrap{max-width:560px;margin:0 auto;padding:20px 0 0}
+header{display:flex;align-items:baseline;gap:10px;margin:0 16px 14px}
+header h1{font-family:'Noto Serif TC',serif;font-weight:900;font-size:22px;letter-spacing:.14em}
+.status{font-size:12px;color:var(--ink-soft);margin-left:auto}
+.status.ok{color:#2E7D46}
+
+/* ---------- 主題切換 ---------- */
+.tabs{display:flex;gap:8px;margin:0 16px 10px}
+.tab{flex:1;padding:12px 8px;border-radius:14px;border:1.5px solid var(--line);
+  background:rgba(255,255,255,.75);font:inherit;font-weight:700;font-size:14px;
+  letter-spacing:.05em;cursor:pointer;color:var(--ink-soft);
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+.tab .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.tab[data-t="smart4a"] .dot{background:linear-gradient(135deg,#7C3AED,#E24FB4)}
+.tab[data-t="rotary"]  .dot{background:linear-gradient(135deg,#17458F,#F7A81B)}
+.tab[data-t="bni"]     .dot{background:linear-gradient(135deg,#C8102E,#FFFFFF)}
+.tab[data-t="morning"] .dot{background:linear-gradient(135deg,#FF9E4F,#FFD166)}
+.tab.active{border-color:var(--acc);color:var(--ink);background:#fff;
+  box-shadow:0 1px 2px rgba(20,10,40,.06),0 8px 20px rgba(20,10,40,.1)}
+
+/* ---------- 風格變體 ---------- */
+.variants{display:flex;gap:8px;margin:0 16px 16px;overflow-x:auto;padding-bottom:4px}
+.variants::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:7px;padding:8px 14px 8px 9px;
+  border-radius:99px;border:1.5px solid var(--line);background:rgba(255,255,255,.75);
+  font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--ink-soft);
+  cursor:pointer;transition:all .2s}
+.chip .sw{width:18px;height:18px;border-radius:50%;flex:none;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5), 0 1px 3px rgba(0,0,0,.25)}
+.chip.active{border-color:var(--acc);color:var(--ink);background:#fff;
+  box-shadow:0 1px 2px rgba(20,10,40,.06),0 6px 16px rgba(20,10,40,.12)}
+
+/* ---------- 名帖預覽（共用骨架） ---------- */
+.deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;
+  padding:8px 16px 22px;-webkit-overflow-scrolling:touch}
+.deck::-webkit-scrollbar{display:none}
+.bubble{flex:0 0 82%;max-width:340px;scroll-snap-align:center;border-radius:20px;
+  overflow:hidden;display:flex;flex-direction:column;position:relative;
+  box-shadow:
+    0 1px 2px rgba(12,8,28,.18),
+    0 10px 24px rgba(12,8,28,.22),
+    0 28px 60px rgba(12,8,28,.22);
+  transition:transform .25s ease, box-shadow .25s ease}
+.bubble:hover{transform:translateY(-4px)}
+.bubble::after{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.22)}
+.bb-body{background:linear-gradient(165deg,var(--c1) 0%,var(--c2) 100%);
+  color:var(--txt);padding:24px 20px;flex:1;position:relative;overflow:hidden}
+.bb-body::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(130% 70% at 85% -15%, rgba(255,255,255,.16), transparent 55%)}
+.bb-body > *{position:relative}
+.bb-body.solid{background:var(--c2)}
+.bb-body.solid::before{display:none}
+.bb-foot{background:var(--foot);padding:13px 16px;display:grid;gap:8px;
+  border-top:1px solid rgba(0,0,0,.05)}
+.fbtn{font-size:13px;font-weight:700;text-align:center;padding:10px;border-radius:9px;letter-spacing:.06em}
+.fbtn.hot{background:var(--mark);color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--mark) 45%,transparent)}
+.fbtn.ghost{border:1px solid var(--gbtn);color:var(--gbtn)}
+
+.eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.eyebrow::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--mark)}
+.eyebrow span{font-size:10px;letter-spacing:.3em;color:var(--acc)}
+.b-title{font-family:'Noto Serif TC',serif;font-weight:900;font-size:20px;letter-spacing:.1em;margin-bottom:12px}
+.card-top{display:flex;gap:14px;align-items:center;margin-top:4px}
+.avatar-ring{width:70px;height:70px;border-radius:50%;flex:none;padding:3px;
+  background:conic-gradient(from 210deg, var(--acc), var(--mark), var(--acc));
+  box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;
+  border:2px solid var(--c2);background:rgba(0,0,0,.3)}
+.name{font-family:'Noto Serif TC',serif;font-weight:900;font-size:24px;letter-spacing:.1em}
+.title-s{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.6}
+.org{font-size:13px;color:var(--acc);font-weight:700;margin-top:3px}
+.tagline{margin:14px 0;font-size:12.5px;color:var(--sub);line-height:1.7;
+  border-left:2px solid var(--mark);padding:2px 0 2px 10px}
+.rows{display:grid;gap:8px;font-size:12.5px}
+.rows .r{display:flex;gap:10px;align-items:baseline;word-break:break-all}
+.rows .k{color:var(--acc);font-size:10px;letter-spacing:.18em;flex:none;width:46px}
+.sep{height:1px;margin:14px 0;background:linear-gradient(90deg,transparent,
+  color-mix(in srgb,var(--txt) 25%,transparent),transparent)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.stat{border-radius:12px;padding:12px 10px;
+  background:color-mix(in srgb,var(--txt) 8%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--txt) 14%,transparent)}
+.stat b{font-family:'Noto Serif TC',serif;font-size:21px}
+.stat span{display:block;font-size:11px;color:var(--sub);margin-top:2px}
+.li{display:flex;gap:10px;margin-bottom:11px;font-size:12.5px;line-height:1.6}
+.li .dot2{color:var(--mark);font-weight:900;flex:none;transform:translateY(1px)}
+.li span{color:var(--sub)}
+.quote{font-family:'Noto Serif TC',serif;font-size:14px;line-height:1.9;letter-spacing:.05em;margin:10px 0}
+.seal{position:absolute;right:16px;bottom:14px;width:46px;height:46px;
+  border:2.5px solid var(--mark);border-radius:8px;color:var(--mark);
+  display:grid;place-items:center;font-family:'Noto Serif TC',serif;font-weight:900;
+  font-size:16px;transform:rotate(6deg);writing-mode:vertical-rl;
+  background:color-mix(in srgb,var(--mark) 8%,transparent)}
+.hint{font-size:11px;color:var(--ink-soft);text-align:center;letter-spacing:.08em;margin:0 16px}
+
+/* ---------- 進度條 / 徽章 / 頭像堆疊 / QR（大師元件） ---------- */
+.pbar{height:8px;border-radius:4px;overflow:hidden;
+  background:color-mix(in srgb,var(--txt) 10%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--txt) 14%,transparent)}
+.pfill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--mark),var(--acc))}
+.brow{margin:12px 0}
+.brow .bl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.brow .bl b{color:var(--acc)}
+.brow .bl span{color:var(--sub)}
+.gearrow{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.gear{font-size:10.5px;font-weight:700;padding:5px 10px;border-radius:99px;
+  background:color-mix(in srgb,var(--txt) 9%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--txt) 16%,transparent)}
+.gear.hl{box-shadow:inset 0 0 0 1px var(--mark)}
+.stackrow{position:relative;height:46px;margin:12px 0}
+.stackrow img{position:absolute;top:0;width:44px;height:44px;border-radius:50%;object-fit:cover;
+  border:2.5px solid var(--foot);background:rgba(0,0,0,.2)}
+.stackrow .stlabel{position:absolute;top:12px;font-size:13.5px;font-weight:700}
+.qrbox{background:#fff;border-radius:16px;padding:13px;width:150px;margin:12px auto 6px;
+  box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.qrbox img{width:100%;display:block;border-radius:4px}
+/* 模組磁磚牆（Smart4A 4A 架構） */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.mtile{border-radius:13px;padding:13px 12px;
+  background:color-mix(in srgb,var(--txt) 8%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--txt) 14%,transparent)}
+.mtile .mi{font-size:22px}
+.mtile .mn{font-size:12.5px;font-weight:900;margin-top:6px}
+.mtile .md2{font-size:10.5px;color:var(--sub);margin-top:2px;line-height:1.5}
+/* M8D 分層堆疊（建築剖面手法） */
+.stackbld{margin:10px 0}
+.slayer{display:flex;align-items:center;gap:10px;padding:11px 12px;font-size:12px;
+  background:color-mix(in srgb,var(--txt) 7%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--txt) 14%,transparent)}
+.slayer:first-child{border-radius:10px 10px 0 0}
+.slayer .si{font-size:18px;flex:none}
+.slayer .sn{flex:1}
+.slayer .sn b{display:block;font-size:12.5px}
+.slayer .sn span{font-size:10.5px;color:var(--sub)}
+.slayer .sr{font-size:9.5px;letter-spacing:.14em;color:var(--acc);font-weight:900}
+.slayer.hl{background:color-mix(in srgb,var(--mark) 15%,transparent);
+  box-shadow:inset 0 0 0 1.5px var(--mark)}
+.sground{height:3px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+/* 燙金邀請函 */
+.frame{border:2px solid var(--acc);border-radius:6px;padding:6px;margin:6px 0}
+.frame .inner{border:1px solid var(--acc);border-radius:3px;padding:20px 14px;text-align:center}
+.frame .inv-eye{font-size:10px;letter-spacing:.5em;color:var(--sub)}
+.frame .inv-t{font-family:'Noto Serif TC',serif;font-weight:900;font-size:26px;letter-spacing:.3em;margin:10px 0 4px}
+.frame .inv-s{font-family:'Noto Serif TC',serif;font-size:14px;letter-spacing:.14em;color:var(--acc);margin-bottom:8px}
+.frame .inv-d{font-size:11.5px;color:var(--sub);line-height:1.9}
+/* 白紙文件卡（報紙 / 黃曆） */
+.paper{background:#FBFAF5;border-radius:12px;padding:16px 15px;color:#1F2937;position:relative;
+  box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.paper .phead{text-align:center;font-family:'Noto Serif TC',serif;font-weight:900;
+  font-size:19px;letter-spacing:.3em;color:#111827}
+.paper .psub{text-align:center;font-size:9px;color:#9CA3AF;letter-spacing:.24em;margin:4px 0 10px}
+.pline{border-top:1.5px solid #111827;margin:8px 0}
+.pline.thin{border-top:1px solid #E5E7EB}
+.nitem{display:flex;gap:10px;padding:9px 0;border-bottom:1px dotted #D1D5DB;font-size:12.5px;line-height:1.55}
+.nitem:last-child{border-bottom:0}
+.nitem .no{width:20px;height:20px;border-radius:50%;background:#111827;color:#FBFAF5;
+  font-size:11px;font-weight:900;display:grid;place-items:center;flex:none}
+.nitem span{color:#1F2937}
+.rbar{height:22px;background:repeating-linear-gradient(90deg,
+  #111827 0 3px,transparent 3px 5px,#111827 5px 7px,transparent 7px 12px,
+  #111827 12px 17px,transparent 17px 19px,#111827 19px 22px,transparent 22px 26px)}
+.rno{text-align:center;font-size:9px;color:#9CA3AF;letter-spacing:.14em;margin-top:6px}
+/* 老黃曆 */
+.alm-big{font-family:'Noto Serif TC',serif;font-weight:900;font-size:52px;line-height:1;
+  text-align:center;color:#B91C1C;margin:8px 0 2px}
+.alm-date{text-align:center;font-size:11px;color:#6B7280;letter-spacing:.1em}
+.alm-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 4px}
+.alm-col .ah{font-size:12px;font-weight:900;text-align:center;padding:5px 0;border-radius:6px;margin-bottom:8px}
+.alm-col.yi .ah{background:#DCFCE7;color:#166534}
+.alm-col.ji .ah{background:#FEE2E2;color:#B91C1C}
+.alm-col li{list-style:none;font-size:12px;color:#374151;padding:4px 0;text-align:center}
+.alm-chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.alm-chip{font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:99px;
+  background:#FEF3C7;color:#92400E}
+.alm-dirs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.alm-dir{border-radius:10px;padding:10px 6px;text-align:center}
+.alm-dir span{display:block;font-size:10.5px;font-weight:900;letter-spacing:.1em}
+.alm-dir b{display:block;font-family:'Noto Serif TC',serif;font-weight:900;font-size:19px;
+  color:#1F2937;margin-top:5px;letter-spacing:.08em}
+.alm-rates{margin-top:14px;display:grid;gap:9px}
+.alm-rates .arow{display:flex;align-items:center;gap:14px}
+.alm-rates .an{font-size:13px;font-weight:900;color:#374151;width:44px}
+.alm-rates .adots{display:flex;gap:7px}
+.alm-rates .adots i{width:12px;height:12px;border-radius:50%;background:#E5E7EB;display:block}
+.alm-rates .adots i.on{background:#B91C1C}
+.alm-omen{margin-top:14px;border:1px solid #E5E7EB;border-radius:10px;padding:13px;text-align:center}
+.alm-omen .oh{font-size:10.5px;font-weight:900;color:#92400E;letter-spacing:.14em}
+.alm-omen .ot{font-family:'Noto Serif TC',serif;font-weight:900;font-size:16.5px;color:#1F2937;
+  margin-top:7px;letter-spacing:.06em}
+.pstamp{position:absolute;right:6px;top:-4px;width:74px;height:74px;border-radius:50%;
+  border:3px solid rgba(185,28,28,.7);display:grid;place-items:center;text-align:center;
+  transform:rotate(-12deg);color:rgba(185,28,28,.85);pointer-events:none}
+.pstamp .in{font-size:8.5px;letter-spacing:.16em;line-height:1.5}
+.pstamp .in b{display:block;font-size:14px;font-weight:900;letter-spacing:.08em}
+/* 任務進度板（扶輪公益） */
+.mission{margin:12px 0;padding:12px;border-radius:13px;
+  background:color-mix(in srgb,var(--txt) 7%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--txt) 14%,transparent)}
+.mission .mh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900}
+.mission .ms{margin-left:auto;font-size:9.5px;font-weight:900;padding:3px 9px;border-radius:99px;color:#fff}
+.mission .mt{font-size:11px;color:var(--sub);margin-top:3px}
+/* 早安圖既有元件 */
+.mgreet{font-family:'Noto Serif TC',serif;font-weight:900;font-size:44px;letter-spacing:.18em;line-height:1.1}
+.mdate{font-size:13px;color:var(--sub);margin-top:8px;letter-spacing:.1em}
+.wx{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px;border-radius:14px;
+  background:color-mix(in srgb,var(--txt) 8%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--txt) 14%,transparent)}
+.wx .ico{font-size:42px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.wx .t1{font-size:15px;font-weight:700}
+.wx .t2{font-size:12px;color:var(--sub);margin-top:3px}
+.wx .temp{margin-left:auto;text-align:right}
+.wx .temp b{font-family:'Noto Serif TC',serif;font-size:26px}
+.wx .temp span{display:block;font-size:11px;color:var(--sub)}
+.skel{color:var(--sub);font-size:12.5px}
+.termchip{display:inline-block;margin-left:10px;padding:4px 12px;border-radius:99px;font-size:12px;
+  font-weight:700;color:var(--acc);background:color-mix(in srgb,var(--txt) 8%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--txt) 14%,transparent);vertical-align:6px}
+.greet-line{font-size:14px;font-weight:700;margin-top:14px;line-height:1.7}
+.wk-table{display:grid;gap:9px;font-size:12.5px}
+.wk-row{display:grid;grid-template-columns:38px 26px 1fr 42px 58px;align-items:center;gap:6px}
+.wk-row .d{font-weight:700}
+.wk-row .d.today{color:var(--acc)}
+.wk-row .i{font-size:17px;text-align:center}
+.wk-row .rn{color:var(--sub);font-size:10.5px;text-align:right}
+.wk-row .tp{font-weight:700;text-align:right;font-size:11.5px}
+.wk-row .tbar{grid-column:1/-1;height:5px;border-radius:3px;position:relative;
+  background:color-mix(in srgb,var(--txt) 10%,transparent)}
+.wk-row .tfill{position:absolute;top:0;bottom:0;border-radius:3px;
+  background:linear-gradient(90deg,var(--mark),var(--acc))}
+.hexcard{padding:14px;border-radius:14px;margin-bottom:12px;
+  background:color-mix(in srgb,var(--txt) 8%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--txt) 14%,transparent)}
+.hexcard .hk{font-size:10px;letter-spacing:.2em;color:var(--acc)}
+.hexcard .hn{font-family:'Noto Serif TC',serif;font-weight:900;font-size:22px;letter-spacing:.12em;margin:6px 0 4px}
+.hexcard .ht{font-size:12.5px;color:var(--sub)}
+.fa{margin-bottom:11px}
+.fa .fh{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.fa .fh .stars{color:var(--acc);letter-spacing:2px}
+.fa .ft{font-size:11.5px;color:var(--sub);margin-top:2px}
+.news{display:grid;gap:10px}
+
+/* ---------- 動作列 ---------- */
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:10;
+  background:rgba(248,246,251,.88);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.actions .inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button.act{font:inherit;font-weight:700;font-size:14px;letter-spacing:.06em;border:0;
+  border-radius:12px;padding:14px 8px;cursor:pointer;transition:transform .08s}
+button.act:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(150deg,var(--c1),var(--c2));color:#fff;
+  box-shadow:0 6px 18px color-mix(in srgb,var(--c1) 45%,transparent)}
+.btn-secondary{background:#fff;color:var(--gbtn);border:1px solid var(--gbtn)}
+.toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);
+  background:var(--ink);color:#fff;font-size:13px;padding:10px 18px;border-radius:99px;
+  opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:88vw;
+  text-align:center;line-height:1.6;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>數位名帖・大師版</h1>
+    <span class="status" id="liffStatus">LIFF 初始化中…</span>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-t="smart4a" role="tab"><span class="dot"></span>Smart4A</button>
+    <button class="tab" data-t="rotary" role="tab"><span class="dot"></span>扶輪社</button>
+    <button class="tab" data-t="bni" role="tab"><span class="dot"></span>BNI</button>
+    <button class="tab" data-t="morning" role="tab"><span class="dot"></span>早安圖</button>
+  </div>
+  <div class="variants" id="variantRow"></div>
+  <div class="variants" id="cityRow" style="display:none;margin-top:-8px"></div>
+
+  <div class="deck" id="deck"></div>
+  <p class="hint" id="hint"></p>
+</div>
+
+<div class="actions">
+  <div class="inner">
+    <button class="act btn-primary" id="btnShare">分享名片給好友</button>
+    <button class="act btn-secondary" id="btnSendHere">傳到目前聊天室</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 設定 ================= */
+const LIFF_ID = '2010656421-q813KPHG';
+
+const PERSON = {
+  name  : '丁禹勝 Vincent Ting',
+  avatar: 'https://web30.tw/temp/Vincent.png',
+  lineId: 'gov.tw',
+  phone : '+886 919 660 201',
+};
+const LINE_URL = 'https://line.me/ti/p/~' + encodeURIComponent(PERSON.lineId);
+/* 動態 QR（免金鑰） */
+const QR = data => 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=14&data=' + encodeURIComponent(data);
+/* 學員／社友頭像（示意） */
+const AVATARS = [12,32,45,56,68].map(i => `https://i.pravatar.cc/100?img=${i}`);
+/* 純 box 條碼線寬序列 */
+const BARS = ['3px','2px','5px','2px','3px','4px','2px','5px','2px','3px','2px','4px','3px','2px','5px','2px','3px','2px','4px','3px'];
+
+/* ================= 主題 × 風格變體 ================= */
+const THEMES = {
+  smart4a: {
+    label:'Smart4A', sealTxt:'禹勝',
+    data:{
+      title  :'執行長 CEO｜流程自動化專家 × M8D 架構發起人',
+      org    :'禹動科技整合股份有限公司 Smart4A',
+      tagline:'技術不該被少數人壟斷，而是每個人都該擁有的超能力。',
+      email  :'vincent@smart4a.tw',
+      web    :'smart4a.tw', webUrl:'https://smart4a.tw',
+      addr   :'台北市中正區忠孝東路一段76號3樓之一',
+    },
+    altText:'📇 丁禹勝 Vincent｜Smart4A 禹動科技整合 執行長 的數位名片',
+    variants:{
+      nebula:{ label:'星雲紫',
+        css :{ c1:'#31175C', c2:'#140A2C', acc:'#C99CFF', mark:'#E24FB4', txt:'#F7F3FD', sub:'#B4A3D4', foot:'#F5EFFA', gbtn:'#3A1D66', bg:'#F1EEF6' },
+        flex:{ G1:'#36195F', G2:'#140A2C', TXT:'#F7F3FD', SUB:'#B4A3D4', ACC:'#C99CFF', MARK:'#C4359C', SEP:'#FFFFFF2E', CHIP:'#FFFFFF12', FOOT:'#F5EFFA' } },
+      ivory:{ label:'曙白',
+        css :{ c1:'#FEFDFF', c2:'#EDE6FA', acc:'#7C3AED', mark:'#C026A8', txt:'#2E1656', sub:'#6E5C93', foot:'#FFFFFF', gbtn:'#4C2A8C', bg:'#F4F1F8' },
+        flex:{ G1:'#FEFDFF', G2:'#EDE6FA', TXT:'#2E1656', SUB:'#6E5C93', ACC:'#7C3AED', MARK:'#B0269B', SEP:'#2E165626', CHIP:'#2E16560D', FOOT:'#FFFFFF' } },
+      onyx:{ label:'墨金',
+        css :{ c1:'#1D1726', c2:'#0B080F', acc:'#D4AF6A', mark:'#9A6CF0', txt:'#F2EDE4', sub:'#9A8FA6', foot:'#F4F0E9', gbtn:'#2A2136', bg:'#EFEDEA' },
+        flex:{ G1:'#221A2E', G2:'#0B080F', TXT:'#F2EDE4', SUB:'#9A8FA6', ACC:'#D4AF6A', MARK:'#7C4FDB', SEP:'#FFFFFF26', CHIP:'#FFFFFF0F', FOOT:'#F4F0E9' } },
+      neon:{ label:'霓虹',
+        css :{ c1:'#16204A', c2:'#080C22', acc:'#33E0F5', mark:'#F043C1', txt:'#EDF6FF', sub:'#8EA3C8', foot:'#EEF4FB', gbtn:'#1B2A5E', bg:'#EDF0F6' },
+        flex:{ G1:'#182450', G2:'#080C22', TXT:'#EDF6FF', SUB:'#8EA3C8', ACC:'#33E0F5', MARK:'#D62FA9', SEP:'#FFFFFF2B', CHIP:'#FFFFFF10', FOOT:'#EEF4FB' } },
+    },
+  },
+  rotary: {
+    label:'想像扶輪社', sealTxt:'社長',
+    data:{
+      title  :'2026–27 年度社長 P Vincent',
+      org    :'台北想像扶輪社 Taipei Imagine Rotary Club',
+      tagline:'進來學習，出去服務。建構一個既古典又前瞻的想像扶輪社。',
+      email  :'0800@atm.tw',
+      web    :'imaginer.club', webUrl:'https://imaginer.club/',
+      addr   :'國際扶輪 3481 地區 第 8 分區',
+    },
+    altText:'📇 丁禹勝 P Vincent｜台北想像扶輪社 2026–27 年度社長 的數位名片',
+    variants:{
+      royal:{ label:'皇家藍',
+        css :{ c1:'#1A4EA0', c2:'#0B2856', acc:'#F7A81B', mark:'#F7A81B', txt:'#F5F8F2', sub:'#A9BEDF', foot:'#F2F4EE', gbtn:'#123A7C', bg:'#EDF1F6' },
+        flex:{ G1:'#1D53A8', G2:'#0B2856', TXT:'#F5F8F2', SUB:'#A9BEDF', ACC:'#F7A81B', MARK:'#DE8F07', SEP:'#FFFFFF30', CHIP:'#FFFFFF12', FOOT:'#F2F4EE' } },
+      daylight:{ label:'晨曦白',
+        css :{ c1:'#FFFFFF', c2:'#E5EFFB', acc:'#1659BE', mark:'#E0940B', txt:'#123A7C', sub:'#4A6899', foot:'#FFFFFF', gbtn:'#123A7C', bg:'#F2F5F9' },
+        flex:{ G1:'#FFFFFF', G2:'#E5EFFB', TXT:'#123A7C', SUB:'#4A6899', ACC:'#1659BE', MARK:'#D68A05', SEP:'#123A7C26', CHIP:'#123A7C0D', FOOT:'#FFFFFF' } },
+      midnight:{ label:'藏青夜宴',
+        css :{ c1:'#182747', c2:'#080F20', acc:'#E7C36A', mark:'#C89B3C', txt:'#F4F1E8', sub:'#93A1BE', foot:'#F3F0E8', gbtn:'#1C2B4C', bg:'#ECEDF1' },
+        flex:{ G1:'#1B2B4E', G2:'#080F20', TXT:'#F4F1E8', SUB:'#93A1BE', ACC:'#E7C36A', MARK:'#B4882B', SEP:'#FFFFFF29', CHIP:'#FFFFFF0F', FOOT:'#F3F0E8' } },
+      sky:{ label:'天青',
+        css :{ c1:'#2E80CC', c2:'#12508F', acc:'#FFD166', mark:'#F7A81B', txt:'#F7FBFF', sub:'#C4DCF2', foot:'#F3F8FD', gbtn:'#155A9E', bg:'#EDF3F8' },
+        flex:{ G1:'#3186D2', G2:'#12508F', TXT:'#F7FBFF', SUB:'#C4DCF2', ACC:'#FFD166', MARK:'#E8940A', SEP:'#FFFFFF38', CHIP:'#FFFFFF16', FOOT:'#F3F8FD' } },
+    },
+  },
+  bni: {
+    label:'BNI 華資', sealTxt:'引薦',
+    data:{
+      chapter:'BNI 華資分會',
+      cat    :'AI 流程自動化',
+      email  :'vincent@smart4a.tw',
+      web    :'smart4a.tw', webUrl:'https://smart4a.tw',
+    },
+    altText:'📇 丁禹勝 Vincent｜BNI 華資分會・AI 流程自動化（我是/我有/我要）',
+    variants:{
+      classic:{ label:'經典正紅',
+        css :{ c1:'#C8102E', c2:'#5E0714', acc:'#FFE3B8', mark:'#FFC72C', txt:'#FFF6F2', sub:'#F5B9B9', foot:'#FBF1EE', gbtn:'#9A0C22', bg:'#F6EEEC' },
+        flex:{ G1:'#CC1531', G2:'#5E0714', TXT:'#FFF6F2', SUB:'#F5B9B9', ACC:'#FFE3B8', MARK:'#F0B216', SEP:'#FFFFFF33', CHIP:'#FFFFFF14', FOOT:'#FBF1EE' } },
+      snow:{ label:'紅白晝行',
+        css :{ c1:'#FFFFFF', c2:'#FBE9E9', acc:'#C8102E', mark:'#C8102E', txt:'#6E0A18', sub:'#A66670', foot:'#FFFFFF', gbtn:'#9A0C22', bg:'#F7F2F2' },
+        flex:{ G1:'#FFFFFF', G2:'#FBE9E9', TXT:'#6E0A18', SUB:'#A66670', ACC:'#C8102E', MARK:'#B50E29', SEP:'#6E0A1826', CHIP:'#6E0A180D', FOOT:'#FFFFFF' } },
+      burgundy:{ label:'酒紅絨',
+        css :{ c1:'#8E1B33', c2:'#340612', acc:'#F1C7A0', mark:'#E8794A', txt:'#FBF0EC', sub:'#D9A3A8', foot:'#F9F0EC', gbtn:'#77162B', bg:'#F3EDEC' },
+        flex:{ G1:'#932038', G2:'#340612', TXT:'#FBF0EC', SUB:'#D9A3A8', ACC:'#F1C7A0', MARK:'#DA6435', SEP:'#FFFFFF2E', CHIP:'#FFFFFF10', FOOT:'#F9F0EC' } },
+      noir:{ label:'黑紅之夜',
+        css :{ c1:'#2A0F14', c2:'#0B0405', acc:'#FF9E9E', mark:'#E01E3F', txt:'#F6EDEE', sub:'#B08A8E', foot:'#F5EFEF', gbtn:'#3A1218', bg:'#EFEBEB' },
+        flex:{ G1:'#2F1217', G2:'#0B0405', TXT:'#F6EDEE', SUB:'#B08A8E', ACC:'#FF9E9E', MARK:'#CE1B3A', SEP:'#FFFFFF29', CHIP:'#FFFFFF0F', FOOT:'#F5EFEF' } },
+    },
+  },
+  morning: {
+    label:'早安圖', sealTxt:'吉祥',
+    altText:'🌅 早安！今日天氣、要聞與吉曆｜丁禹勝 Vincent 敬上',
+    variants:{
+      sunrise:{ label:'日出橘',
+        css :{ c1:'#F97844', c2:'#7A2E5E', acc:'#FFE08A', mark:'#FFB544', txt:'#FFF7EE', sub:'#FFD9C2', foot:'#FDF3EA', gbtn:'#9A3E28', bg:'#F7EFE9' },
+        flex:{ G1:'#FA7E48', G2:'#742C5B', TXT:'#FFF7EE', SUB:'#FFD9C2', ACC:'#FFE08A', MARK:'#E8842B', SEP:'#FFFFFF3D', CHIP:'#FFFFFF1C', FOOT:'#FDF3EA' } },
+      mist:{ label:'青山綠',
+        css :{ c1:'#2F6B4F', c2:'#0F2E22', acc:'#B7E4A0', mark:'#E8B84B', txt:'#F2F8EE', sub:'#A8C9B4', foot:'#F1F5EC', gbtn:'#245239', bg:'#EDF2EC' },
+        flex:{ G1:'#347354', G2:'#0F2E22', TXT:'#F2F8EE', SUB:'#A8C9B4', ACC:'#B7E4A0', MARK:'#D3A231', SEP:'#FFFFFF30', CHIP:'#FFFFFF12', FOOT:'#F1F5EC' } },
+      azure:{ label:'晴空藍',
+        css :{ c1:'#3E9BDD', c2:'#1B4E8F', acc:'#FFE9A8', mark:'#FF9E4F', txt:'#F5FAFF', sub:'#C9E2F5', foot:'#F2F7FC', gbtn:'#1B4E8F', bg:'#EDF3F8' },
+        flex:{ G1:'#43A0E0', G2:'#1B4E8F', TXT:'#F5FAFF', SUB:'#C9E2F5', ACC:'#FFE9A8', MARK:'#EF8B36', SEP:'#FFFFFF3D', CHIP:'#FFFFFF1A', FOOT:'#F2F7FC' } },
+      sakura:{ label:'粉櫻',
+        css :{ c1:'#E88CA8', c2:'#8C3A62', acc:'#FFF0B8', mark:'#FF7BA0', txt:'#FFF5F8', sub:'#F7CFDC', foot:'#FCF1F4', gbtn:'#8C3A62', bg:'#F6EFF2' },
+        flex:{ G1:'#EA92AD', G2:'#8C3A62', TXT:'#FFF5F8', SUB:'#F7CFDC', ACC:'#FFF0B8', MARK:'#E75C88', SEP:'#FFFFFF3D', CHIP:'#FFFFFF1C', FOOT:'#FCF1F4' } },
+    },
+  },
+};
+let activeTheme = 'smart4a';
+const sel = { smart4a:'nebula', rotary:'royal', bni:'classic', morning:'sunrise' };
+
+/* ================= 早安圖：即時資料 ================= */
+const CITIES = {
+  taipei :{ label:'台北', lat:25.033, lon:121.565 },
+  zhubei :{ label:'竹北', lat:24.839, lon:121.004 },
+  taichung:{ label:'台中', lat:24.147, lon:120.673 },
+  kaohsiung:{ label:'高雄', lat:22.627, lon:120.301 },
+};
+let activeCity = 'zhubei';
+const LIVE = { weather:null, week:null, news:null };
+
+const WMO = code =>
+  code===0 ? ['☀️','晴朗'] :
+  code<=2  ? ['🌤️','多雲時晴'] :
+  code===3 ? ['☁️','陰天'] :
+  code<=48 ? ['🌫️','有霧'] :
+  code<=57 ? ['🌦️','毛毛雨'] :
+  code<=67 ? ['🌧️','有雨'] :
+  code<=77 ? ['❄️','降雪'] :
+  code<=82 ? ['🌦️','短暫陣雨'] :
+  ['⛈️','雷陣雨'];
+
+const QUOTES = [
+  '上善若水，水善利萬物而不爭。',
+  '千里之行，始於足下。',
+  '知人者智，自知者明。',
+  '天行健，君子以自強不息。',
+  '合抱之木，生於毫末；九層之臺，起於累土。',
+  '大器晚成，大音希聲。',
+  '飄風不終朝，驟雨不終日。',
+  '知足者富，強行者有志。',
+  '曲則全，枉則直；窪則盈，敝則新。',
+  '為學日益，為道日損。',
+];
+const GREETINGS = [
+  '新的一天，願你眼裡有光、心中有暖。',
+  '晨光不負趕路人，今天也要好好努力。',
+  '心若向陽，無畏悲傷；早安，朋友。',
+  '一日之計在於晨，願今天諸事順遂。',
+  '慢慢來，比較快。祝你有個從容的一天。',
+  '把握當下，就是最好的時光。',
+  '日日是好日，念念皆平安。',
+];
+/* 24 節氣（近似日期） */
+const SOLAR_TERMS = [
+  [1,5,'小寒'],[1,20,'大寒'],[2,4,'立春'],[2,19,'雨水'],[3,5,'驚蟄'],[3,20,'春分'],
+  [4,5,'清明'],[4,20,'穀雨'],[5,5,'立夏'],[5,21,'小滿'],[6,5,'芒種'],[6,21,'夏至'],
+  [7,7,'小暑'],[7,22,'大暑'],[8,7,'立秋'],[8,23,'處暑'],[9,7,'白露'],[9,23,'秋分'],
+  [10,8,'寒露'],[10,23,'霜降'],[11,7,'立冬'],[11,22,'小雪'],[12,7,'大雪'],[12,21,'冬至'],
+];
+function currentSolarTerm(){
+  const d = new Date(), m = d.getMonth()+1, day = d.getDate();
+  let cur = SOLAR_TERMS[SOLAR_TERMS.length-1][2];
+  for(const [tm,td,name] of SOLAR_TERMS){
+    if(m > tm || (m === tm && day >= td)) cur = name;
+  }
+  return cur;
+}
+/* 一周運勢：卦象 + 四維 */
+const HEXAGRAMS = [
+  ['乾為天','自強不息，宜主動出擊'],
+  ['坤為地','厚德載物，宜穩紮穩打'],
+  ['水雷屯','萬事起頭難，宜謀定後動'],
+  ['山水蒙','啟蒙學習，宜虛心求教'],
+  ['水天需','靜待時機，不宜躁進'],
+  ['地水師','統籌布局，宜借力使力'],
+  ['水地比','親比合作，貴人運旺'],
+  ['風天小畜','蓄勢待發，宜累積實力'],
+  ['地天泰','三陽開泰，諸事亨通'],
+  ['雷地豫','順勢而為，樂而不忘備'],
+  ['澤雷隨','隨機應變，宜順勢調整'],
+  ['風雷益','損上益下，施比受更有福'],
+];
+const FORTUNE_ASPECTS = [
+  ['事業','宜聚焦要事，逐項收斂'],
+  ['財運','量入為出，留意合作機會'],
+  ['人際','多聽少辯，貴人自來'],
+  ['健康','早睡養氣，動靜有節'],
+];
+const LUCKY_COLORS = ['琥珀金','湖水綠','緋紅','靛藍','藕荷紫','月白','黛青'];
+/* 老黃曆宜忌池 */
+const ALM_YI = ['簽約立契','拜訪貴人','啟動新案','學習進修','整理環境','布局規劃','送出提案','運動健身'];
+const ALM_JI = ['衝動購物','熬夜傷神','口舌之爭','倉促決策','拖延要事','遠行涉險'];
+const ALM_HOURS = ['巳時 09–11','午時 11–13','申時 15–17'];
+const ZODIAC = ['鼠','牛','虎','兔','龍','蛇','馬','羊','猴','雞','狗','豬'];
+const WUXING = ['木','火','土','金','水'];
+const DIRS = ['正東','東南','正南','西南','正西','西北','正北','東北'];
+const ALM_RATE_ITEMS = ['出行','會友','簽約','搬遷'];
+const ALM_OMENS = [
+  '靜水流深，智者無言','厚德載物，順勢而行','日新又新，功不唐捐',
+  '見善則遷，有過則改','和氣致祥，乖氣致異','大巧若拙，大辯若訥',
+  '知人者智，自知者明','行穩致遠，進而有為','虛室生白，吉祥止止',
+];
+function isoWeek(){
+  const d = new Date();
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay()||7));
+  const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1));
+  return Math.ceil(((t - y0)/86400000 + 1)/7);
+}
+function dayOfYear(){
+  const d = new Date();
+  return Math.floor((d - new Date(d.getFullYear(),0,0)) / 86400000);
+}
+function weekFortune(){
+  const wk = isoWeek();
+  const [hexName, hexText] = HEXAGRAMS[wk % HEXAGRAMS.length];
+  const aspects = FORTUNE_ASPECTS.map(([name,tip],i)=>{
+    const stars = 3 + ((wk*31 + i*7) % 3);
+    return { name, tip, n:stars, stars:'★'.repeat(stars)+'☆'.repeat(5-stars) };
+  });
+  const energy = 55 + (wk*13 % 40); // 55–94%
+  return { wk, hexName, hexText, aspects, energy,
+    color: LUCKY_COLORS[wk % LUCKY_COLORS.length],
+    num  : 1 + (wk*7 % 9) };
+}
+function todayAlmanac(){
+  const doy = dayOfYear();
+  const pick = (arr,seed,n) => Array.from({length:n},(_,i)=>arr[(seed + i*3) % arr.length])
+    .filter((v,i,a)=>a.indexOf(v)===i);
+  const dayZ = (doy+9) % 12;               /* 值日生肖（與沖相對） */
+  return {
+    yi : pick(ALM_YI, doy, 3),
+    ji : pick(ALM_JI, doy*2+1, 2),
+    hour: ALM_HOURS[doy % ALM_HOURS.length],
+    clash: ZODIAC[(dayZ+6) % 12],
+    wuxing: WUXING[doy % 5],
+    dirWealth: DIRS[(doy*3)   % 8],        /* 財神方位 */
+    dirNoble : DIRS[(doy*3+3) % 8],        /* 貴神方位 */
+    dirJoy   : DIRS[(doy*3+5) % 8],        /* 喜神方位 */
+    sanhe: [ ZODIAC[(dayZ+4)%12], ZODIAC[(dayZ+8)%12] ], /* 三合生肖 */
+    rates: ALM_RATE_ITEMS.map((name,i)=>({ name, n: 3 + ((doy*7 + i*5) % 3) })), /* 3–5 分 */
+    omen : ALM_OMENS[doy % ALM_OMENS.length],
+  };
+}
+function todayQuote(){ return QUOTES[dayOfYear() % QUOTES.length]; }
+function todayGreeting(){ return GREETINGS[dayOfYear() % GREETINGS.length]; }
+function todayDateStr(){
+  const d = new Date();
+  const wk = ['日','一','二','三','四','五','六'][d.getDay()];
+  return `${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日 星期${wk}`;
+}
+function todayDateShort(){
+  const d = new Date();
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+}
+
+async function fetchWeather(){
+  const c = CITIES[activeCity];
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}`
+    + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max`
+    + `&timezone=Asia%2FTaipei&forecast_days=7`;
+  try{
+    const r = await fetch(url); const j = await r.json();
+    const [ico,desc] = WMO(j.daily.weather_code[0]);
+    LIVE.weather = {
+      city:c.label, ico, desc,
+      max:Math.round(j.daily.temperature_2m_max[0]),
+      min:Math.round(j.daily.temperature_2m_min[0]),
+      rain:j.daily.precipitation_probability_max[0] ?? 0,
+    };
+    LIVE.week = j.daily.time.map((t,i)=>{
+      const dt = new Date(t+'T00:00:00');
+      return {
+        wk: i===0 ? '今天' : '週'+['日','一','二','三','四','五','六'][dt.getDay()],
+        ico: WMO(j.daily.weather_code[i])[0],
+        desc: WMO(j.daily.weather_code[i])[1],
+        max: Math.round(j.daily.temperature_2m_max[i]),
+        min: Math.round(j.daily.temperature_2m_min[i]),
+        rain: j.daily.precipitation_probability_max[i] ?? 0,
+      };
+    });
+  }catch(_){ LIVE.weather = null; LIVE.week = null; }
+}
+
+/* ===== 新聞：多來源 RSS × 多代理並行競速 × localStorage 快取 ===== */
+const NEWS_FEEDS = [
+  'https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant', // Google 新聞
+  'https://tw.news.yahoo.com/rss/',                             // Yahoo 奇摩新聞
+  'https://feeds.feedburner.com/rsscna/mainnews',               // 中央社即時
+];
+const NEWS_CACHE_KEY = 'nc_news_cache_v1';
+const NEWS_TTL = 30 * 60 * 1000; /* 30 分鐘內直接用快取，超過才重抓 */
+
+function fetchT(url, ms=8000){
+  const c = new AbortController();
+  const t = setTimeout(()=>c.abort(), ms);
+  return fetch(url,{ signal:c.signal }).finally(()=>clearTimeout(t));
+}
+const cleanTitle = t => (t||'').replace(/ - [^-]+$/,'').trim();
+function parseRssXml(xml){
+  const doc = new DOMParser().parseFromString(xml,'text/xml');
+  if(doc.querySelector('parsererror')) return null;
+  const items = [...doc.querySelectorAll('item')].map(it=>({
+    title: cleanTitle(it.querySelector('title')?.textContent),
+    link : (it.querySelector('link')?.textContent||'').trim() || 'https://news.google.com',
+  })).filter(it=>it.title).slice(0,4);
+  return items.length ? items : null;
+}
+function newsCacheGet(maxAge){
+  try{
+    const j = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY)||'null');
+    if(j && Array.isArray(j.items) && j.items.length &&
+       (maxAge===Infinity || Date.now()-j.ts < maxAge)) return j.items;
+  }catch(_){}
+  return null;
+}
+function newsCacheSet(items){
+  try{ localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({ ts:Date.now(), items })); }catch(_){}
+}
+/* 各種抓法（丟出例外＝失敗，交給 Promise.any 競速） */
+async function viaRss2json(feed){
+  const r = await fetchT('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed));
+  const j = await r.json();
+  if(j.status==='ok' && j.items?.length){
+    const items = j.items.map(it=>({ title:cleanTitle(it.title), link:it.link||'https://news.google.com' }))
+      .filter(it=>it.title).slice(0,4);
+    if(items.length) return items;
+  }
+  throw new Error('rss2json fail');
+}
+async function viaAllOriginsGet(feed){ /* /get 回 JSON 包裝，比 /raw 穩 */
+  const r = await fetchT('https://api.allorigins.win/get?url=' + encodeURIComponent(feed));
+  const j = await r.json();
+  const items = parseRssXml(j.contents||'');
+  if(items) return items;
+  throw new Error('allorigins fail');
+}
+async function viaTextProxy(mkUrl, feed){
+  const r = await fetchT(mkUrl(feed));
+  if(!r.ok) throw new Error('proxy http '+r.status);
+  const items = parseRssXml(await r.text());
+  if(items) return items;
+  throw new Error('proxy parse fail');
+}
+async function fetchNews(){
+  /* 0) 30 分鐘內快取直接用（LIFF 反覆開啟時秒出、也省代理額度） */
+  const fresh = newsCacheGet(NEWS_TTL);
+  if(fresh){ LIVE.news = fresh; return; }
+
+  const textProxies = [
+    u=>'https://corsproxy.io/?url='          + encodeURIComponent(u),
+    u=>'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
+    u=>'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+  ];
+  /* 建立「來源 × 抓法」任務池：交錯排列，讓每一波都混合不同來源與代理 */
+  const tasks = [];
+  NEWS_FEEDS.forEach((f,i)=>{
+    tasks.push([i,   ()=>viaRss2json(f)]);
+    tasks.push([i+3, ()=>viaAllOriginsGet(f)]);
+    textProxies.forEach((p,k)=>tasks.push([i+6+k*3, ()=>viaTextProxy(p,f)]));
+  });
+  tasks.sort((a,b)=>a[0]-b[0]);
+  const queue = tasks.map(t=>t[1]);
+
+  /* 每波 4 個並行競速，最先成功者勝出；全滅才進下一波 */
+  for(let i=0; i<queue.length; i+=4){
+    try{
+      const items = await Promise.any(queue.slice(i,i+4).map(fn=>fn()));
+      if(items?.length){ LIVE.news = items; newsCacheSet(items); return; }
+    }catch(_){/* 這一波全失敗，換下一波 */}
+  }
+  /* 全部失敗 → 退回舊快取（過期也比空白好） */
+  LIVE.news = newsCacheGet(Infinity);
+}
+
+async function refreshLive(){
+  await Promise.all([fetchWeather(), fetchNews()]);
+  if(activeTheme==='morning') switchVariant(sel.morning);
+}
+
+/* ================= Flex 元件工具箱 ================= */
+const txt = (t,o={}) => ({ type:'text', text:t, wrap:true, ...o });
+const mk = P => {
+  const bar = (pct,color) => ({ type:'box', layout:'vertical', height:'8px', cornerRadius:'4px',
+    backgroundColor:P.CHIP, borderWidth:'1px', borderColor:P.SEP, contents:[
+    { type:'box', layout:'vertical', width:pct, height:'8px', cornerRadius:'4px',
+      backgroundColor:color||P.MARK, contents:[{ type:'filler' }] } ]});
+  return {
+    bar,
+    eyebrow: t => ({ type:'box', layout:'horizontal', spacing:'sm', alignItems:'center', contents:[
+      { type:'box', layout:'vertical', width:'14px', height:'3px', cornerRadius:'2px',
+        backgroundColor:P.MARK, contents:[{type:'filler'}] },
+      txt(t,{ size:'xxs', color:P.ACC, flex:0 }) ]}),
+    bTitle : t => txt(t,{ size:'lg', weight:'bold', color:P.TXT }),
+    sep    : () => ({ type:'separator', color:P.SEP, margin:'lg' }),
+    body   : c => ({ type:'box', layout:'vertical', spacing:'md', paddingAll:'20px',
+      background:{ type:'linearGradient', angle:'165deg', startColor:P.G1, endColor:P.G2 }, contents:c }),
+    solid  : c => ({ type:'box', layout:'vertical', spacing:'md', paddingAll:'16px',
+      backgroundColor:P.G2, contents:c }),
+    foot   : c => ({ type:'box', layout:'vertical', spacing:'sm', paddingAll:'14px', backgroundColor:P.FOOT, contents:c }),
+    btn    : (label,uri,hot=false) => ({ type:'button', height:'sm',
+      style: hot ? 'primary' : 'secondary', ...(hot ? {color:P.MARK} : {}),
+      action:{ type:'uri', label, uri } }),
+    li     : (h,d) => ({ type:'box', layout:'horizontal', spacing:'md', contents:[
+      txt('◆',{ size:'xs', color:P.ACC, flex:0 }),
+      { type:'box', layout:'vertical', flex:1, contents:[
+        txt(h,{ size:'sm', weight:'bold', color:P.TXT }),
+        txt(d,{ size:'xs', color:P.SUB }) ]} ]}),
+    stat   : (n,l) => ({ type:'box', layout:'vertical', flex:1, cornerRadius:'12px',
+      paddingAll:'12px', backgroundColor:P.CHIP, borderWidth:'1px', borderColor:P.SEP, contents:[
+      txt(n,{ size:'xl', weight:'bold', color:P.TXT }),
+      txt(l,{ size:'xxs', color:P.SUB }) ]}),
+    row    : (k,v) => ({ type:'box', layout:'horizontal', spacing:'md', contents:[
+      txt(k,{ size:'xxs', color:P.ACC, flex:2 }),
+      txt(v,{ size:'sm', color:P.TXT, flex:8 }) ]}),
+    head   : (name,org,avatar) => ({ type:'box', layout:'horizontal', spacing:'lg',
+      alignItems:'center', contents:[
+      { type:'box', layout:'vertical', flex:0, width:'66px', height:'66px',
+        cornerRadius:'33px', borderWidth:'2px', borderColor:P.ACC,
+        contents:[{ type:'image', url:avatar, size:'full', aspectMode:'cover', aspectRatio:'1:1' }] },
+      { type:'box', layout:'vertical', flex:1, spacing:'xs', contents:[
+        txt(name,{ size:'xl', weight:'bold', color:P.TXT }),
+        txt(org,{ size:'xs', color:P.ACC, weight:'bold' }) ]} ]}),
+    quoteBar: t => ({ type:'box', layout:'horizontal', spacing:'md', margin:'lg', contents:[
+      { type:'box', layout:'vertical', width:'3px', backgroundColor:P.MARK, cornerRadius:'2px', contents:[{type:'filler'}] },
+      txt(t,{ size:'sm', color:P.SUB, flex:1 }) ]}),
+    barRow : (label,val,pct,color) => ({ type:'box', layout:'vertical', spacing:'sm', margin:'md', contents:[
+      { type:'box', layout:'horizontal', contents:[
+        txt(label,{ size:'xs', color:P.SUB, flex:1 }),
+        txt(val,{ size:'xs', weight:'bold', color:P.ACC, flex:0, align:'end' }) ]},
+      bar(pct,color) ]}),
+    qr     : (data,w='150px') => ({ type:'box', layout:'vertical', margin:'lg', paddingAll:'13px',
+      backgroundColor:'#FFFFFF', cornerRadius:'16px', width:w,
+      contents:[{ type:'image', url:QR(data), size:'full', aspectMode:'cover', aspectRatio:'1:1' }] }),
+    chipbox: (t,strong=false) => ({ type:'box', layout:'vertical', flex:0, cornerRadius:'99px',
+      paddingTop:'5px', paddingBottom:'5px', paddingStart:'11px', paddingEnd:'11px',
+      backgroundColor:P.CHIP, borderWidth:'1px', borderColor: strong ? P.MARK : P.SEP, contents:[
+      txt(t,{ size:'xxs', weight:'bold', color: strong ? P.ACC : P.TXT }) ]}),
+    dot    : (color,d='8px') => ({ type:'box', layout:'vertical', width:d, height:d,
+      cornerRadius:'99px', backgroundColor:color, flex:0, contents:[{type:'filler'}] }),
+    tile   : (icon,name,desc) => ({ type:'box', layout:'vertical', flex:1, cornerRadius:'13px',
+      paddingAll:'12px', backgroundColor:P.CHIP, borderWidth:'1px', borderColor:P.SEP, contents:[
+      txt(icon,{ size:'xl' }),
+      txt(name,{ size:'sm', weight:'bold', color:P.TXT, margin:'sm' }),
+      txt(desc,{ size:'xxs', color:P.SUB }) ]}),
+    stack  : n => ({ type:'box', layout:'vertical', height:'46px', margin:'sm', contents:[
+      ...AVATARS.map((u,i) => ({ type:'box', layout:'vertical', position:'absolute',
+        offsetStart:(i*28)+'px', offsetTop:'0px', width:'44px', height:'44px',
+        cornerRadius:'22px', borderWidth:'2px', borderColor:P.FOOT, contents:[
+        { type:'image', url:u, size:'full', aspectMode:'cover', aspectRatio:'1:1' } ]})),
+      { type:'box', layout:'vertical', position:'absolute',
+        offsetStart:((AVATARS.length-1)*28+56)+'px', offsetTop:'12px', contents:[
+        txt(n,{ size:'sm', weight:'bold', color:P.TXT }) ]} ]}),
+  };
+};
+/* 白紙卡固定色 */
+const INK='#1F2937', GRAY='#6B7280', FAINT='#9CA3AF', PAPER='#FBFAF5';
+const barcodeBox = (h='22px') => ({ type:'box', layout:'horizontal', spacing:'xs',
+  alignItems:'center', flex:1, contents: BARS.map(w =>
+  ({ type:'box', layout:'vertical', width:w, height:h, backgroundColor:INK,
+     flex:0, contents:[{ type:'filler' }] })) });
+
+/* ================= Smart4A：五張 Bubble ================= */
+function smart4aBubbles(P){
+  const U = mk(P), d = THEMES.smart4a.data, p = PERSON;
+  const AC = [ P.MARK, P.ACC, '#F472B6', '#60A5FA' ];
+  return [
+    /* 1. 名帖主卡：認證徽章 + 聯絡列 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('SMART4A · DIGITAL MEISHI'),
+        U.head(p.name, d.org, p.avatar),
+        txt(d.title,{ size:'xs', color:P.SUB, margin:'md' }),
+        { type:'box', layout:'horizontal', spacing:'sm', margin:'md', contents:[
+          U.chipbox('🏅 Make 官方夥伴', true), U.chipbox('FDE 架構師') ]},
+        U.quoteBar(d.tagline),
+        U.sep(),
+        { type:'box', layout:'vertical', spacing:'sm', contents:[
+          U.row('LINE', p.lineId), U.row('TEL', p.phone),
+          U.row('MAIL', d.email), U.row('WEB', d.web), U.row('ADDR', d.addr) ]}
+      ]),
+      footer: U.foot([
+        U.btn('加我 LINE 好友', LINE_URL, true),
+        U.btn('官方網站', d.webUrl) ]) },
+    /* 2. 實績儀表板：能力進度條 + 2×2 統計 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('TRACK RECORD'), U.bTitle('實績儀表板'),
+        U.barRow('⚙️ AI 自動化・Level 5 認證 ×7','98','98%',AC[0]),
+        U.barRow('📣 數位媒體・500 萬粉絲','90','90%',AC[1]),
+        U.barRow('🛒 電子商務・200+ 場直播','85','85%',AC[2]),
+        U.sep(),
+        { type:'box', layout:'horizontal', spacing:'md', contents:[
+          U.stat('20+','自動化流程規劃'), U.stat('100+','企業流程優化') ]},
+        { type:'box', layout:'horizontal', spacing:'md', margin:'md', contents:[
+          U.stat('50+','AI 整合應用'), U.stat('17 年','數位創業資歷') ]},
+        { type:'box', layout:'horizontal', spacing:'sm', margin:'md', contents:[
+          U.chipbox('Make', true), U.chipbox('n8n'), U.chipbox('Dify'), U.chipbox('Claude Code') ]}
+      ]),
+      footer: U.foot([ U.btn('看客戶案例', d.webUrl, true) ]) },
+    /* 3. 系統架構圖：4A 模組磁磚牆 + M8D 分層堆疊（建築剖面手法） */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('ARCHITECTURE'), U.bTitle('Smart4A × M8D 架構'),
+        { type:'box', layout:'horizontal', spacing:'md', contents:[
+          U.tile('🧠','AI','智能決策・NLP'), U.tile('🔌','API','系統無縫串接') ]},
+        { type:'box', layout:'horizontal', spacing:'md', margin:'md', contents:[
+          U.tile('📊','Analytics','數據驅動洞察'), U.tile('⚡','Automation','流程自動化') ]},
+        U.sep(),
+        txt('M8D＝My Body，賦予 AI 運作的身體',{ size:'xxs', color:P.SUB }),
+        { type:'box', layout:'vertical', margin:'sm', contents:[
+          { type:'box', layout:'horizontal', alignItems:'center', spacing:'md', paddingAll:'11px',
+            backgroundColor:P.CHIP, borderWidth:'1px', borderColor:P.SEP, cornerRadius:'10px', contents:[
+            txt('🧠',{ size:'md', flex:0 }),
+            { type:'box', layout:'vertical', flex:1, contents:[
+              txt('Dify — 大腦',{ size:'sm', weight:'bold', color:P.TXT }),
+              txt('語言與認知系統',{ size:'xxs', color:P.SUB }) ]},
+            txt('L3',{ size:'xxs', weight:'bold', color:P.ACC, flex:0 }) ]},
+          { type:'box', layout:'horizontal', alignItems:'center', spacing:'md', paddingAll:'11px',
+            backgroundColor:P.CHIP, borderWidth:'1.5px', borderColor:P.MARK, contents:[
+            txt('🕸️',{ size:'md', flex:0 }),
+            { type:'box', layout:'vertical', flex:1, contents:[
+              txt('n8n — 神經',{ size:'sm', weight:'bold', color:P.TXT }),
+              txt('訊息傳遞與系統連接',{ size:'xxs', color:P.SUB }) ]},
+            txt('L2',{ size:'xxs', weight:'bold', color:P.ACC, flex:0 }) ]},
+          { type:'box', layout:'horizontal', alignItems:'center', spacing:'md', paddingAll:'11px',
+            backgroundColor:P.CHIP, borderWidth:'1px', borderColor:P.SEP, contents:[
+            txt('🦴',{ size:'md', flex:0 }),
+            { type:'box', layout:'vertical', flex:1, contents:[
+              txt('Make — 骨架',{ size:'sm', weight:'bold', color:P.TXT }),
+              txt('系統基礎結構與支撐',{ size:'xxs', color:P.SUB }) ]},
+            txt('L1',{ size:'xxs', weight:'bold', color:P.ACC, flex:0 }) ]},
+          { type:'box', layout:'vertical', height:'3px',
+            background:{ type:'linearGradient', angle:'90deg', startColor:P.G2, endColor:P.ACC },
+            contents:[{type:'filler'}] } ]},
+        txt('Bridge 橋接層・打通地基',{ size:'xxs', color:P.SUB, align:'center' })
+      ]),
+      footer: U.foot([ U.btn('了解 M8D 架構', d.webUrl, true) ]) },
+    /* 4. 課程menu：課程列 + 雙線框金句 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('TEACHING'), U.bTitle('教學與工作坊'),
+        U.li('智慧客服／智慧助理 DIY 實戰營','從設計到上線，打造自己的智能客服'),
+        U.li('3 分鐘打造自動化流程','快速掌握自動化概念與實作'),
+        U.li('低程式碼工作流程再設計','非技術人員也能優化流程'),
+        { type:'box', layout:'horizontal', spacing:'md', margin:'md', contents:[
+          U.stat('1,200+','培訓學員'), U.stat('4.9 ★','課程評分') ]},
+        { type:'box', layout:'vertical', margin:'lg', borderWidth:'2px', borderColor:P.ACC,
+          cornerRadius:'6px', paddingAll:'5px', contents:[
+          { type:'box', layout:'vertical', borderWidth:'1px', borderColor:P.ACC,
+            cornerRadius:'3px', paddingAll:'14px', contents:[
+            txt('「技術不該被少數人壟斷，\n而是每個人都該擁有的超能力。」',{
+              size:'sm', weight:'bold', color:P.TXT, align:'center', wrap:true }) ]} ]}
+      ]),
+      footer: U.foot([ U.btn('查詢近期開課', LINE_URL, true) ]) },
+    /* 5. 社群傳送門：頭像堆疊 + QR + 三平台 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('CONNECT'), U.bTitle('加入自動化社群'),
+        U.stack('+3,800 位自動化同好'),
+        U.sep(),
+        txt('掃碼加 LINE，領取「3 分鐘自動化」入門包',{ size:'xs', color:P.SUB, align:'center' }),
+        { type:'box', layout:'vertical', alignItems:'center', contents:[ U.qr(LINE_URL,'140px') ]},
+        { type:'box', layout:'horizontal', spacing:'sm', margin:'md', justifyContent:'center', alignItems:'center', contents:[
+          U.dot('#4ADE80'),
+          txt('每週四晚間・YouTube 直播教學',{ size:'xs', color:P.SUB, flex:0 }) ]}
+      ]),
+      footer: U.foot([
+        U.btn('YouTube｜MAKETW','https://www.youtube.com/@MAKETW', true),
+        U.btn('Facebook','https://www.facebook.com/vincent.solomo/'),
+        U.btn('LinkedIn','https://www.linkedin.com/in/solomo/') ]) },
+  ];
+}
+
+/* ================= 想像扶輪社：五張 Bubble ================= */
+function rotaryBubbles(P){
+  const U = mk(P), d = THEMES.rotary.data, p = PERSON;
+  const mission = (icon,name,desc,pct,status,sc) => ({ type:'box', layout:'vertical',
+    margin:'md', paddingAll:'12px', cornerRadius:'13px',
+    backgroundColor:P.CHIP, borderWidth:'1px', borderColor:P.SEP, contents:[
+    { type:'box', layout:'horizontal', alignItems:'center', spacing:'sm', contents:[
+      txt(icon,{ size:'md', flex:0 }),
+      txt(name,{ size:'sm', weight:'bold', color:P.TXT, flex:1 }),
+      { type:'box', layout:'vertical', flex:0, cornerRadius:'99px',
+        paddingTop:'3px', paddingBottom:'3px', paddingStart:'9px', paddingEnd:'9px',
+        backgroundColor:sc, contents:[
+        txt(status,{ size:'xxs', weight:'bold', color:'#FFFFFF' }) ]} ]},
+    txt(desc,{ size:'xxs', color:P.SUB, margin:'sm' }),
+    { type:'box', layout:'vertical', margin:'sm', contents:[ U.bar(pct) ]} ]});
+  return [
+    /* 1. 社長名帖 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('IMAGINE ROTARY · 2026–27'),
+        U.head(p.name, d.org, p.avatar),
+        txt(d.title + '｜' + d.addr,{ size:'xs', color:P.SUB, margin:'md' }),
+        { type:'box', layout:'horizontal', spacing:'sm', margin:'md', contents:[
+          U.chipbox('⚙️ 3481 地區', true), U.chipbox('第 8 分區') ]},
+        U.quoteBar(d.tagline),
+        U.sep(),
+        { type:'box', layout:'vertical', spacing:'sm', contents:[
+          U.row('LINE', p.lineId), U.row('TEL', p.phone),
+          U.row('MAIL', d.email), U.row('WEB', d.web) ]}
+      ]),
+      footer: U.foot([
+        U.btn('加我 LINE 好友', LINE_URL, true),
+        U.btn('想像扶輪社官網', d.webUrl) ]) },
+    /* 2. 關於本社：介紹 + 統計格 + 例會資訊 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('ABOUT US'), U.bTitle('關於台北想像扶輪社'),
+        txt('30、40 歲為主，創新多元的年輕扶輪社。重視家庭一同學習成長，社員間職業合作引薦、玩樂聯誼，並親手做服務。',
+          { size:'sm', color:P.SUB }),
+        { type:'box', layout:'horizontal', spacing:'md', margin:'lg', contents:[
+          U.stat('40+','活躍社友'), U.stat('12+','年度服務案'), U.stat('8','分區') ]},
+        U.sep(),
+        U.li('例會時間','每月單數週 週二中午 12:00–14:30'),
+        U.li('例會地點','育成蕃薯藤餐廳（建國高架橋下）\n台北市大安區建國南路一段181號'),
+        U.li('社群定位','扶輪傳承 × 世代共好，既古典又前瞻')
+      ]),
+      footer: U.foot([ U.btn('預約來訪例會', LINE_URL, true) ]) },
+    /* 3. 公益任務板：4 項服務進度條 + 狀態燈 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('SERVICE 2026–27'), U.bTitle('年度公益任務板'),
+        txt('「進來學習，出去服務。」以 AI 教學＋落地實戰，協助 4 家 NGO 完成數位導入。',{ size:'xs', color:P.SUB }),
+        mission('🤖','NGO 數位導入陪跑','四家不同規模 NGO・AI 工具導入','35%','進行中','#3B82F6'),
+        mission('🏫','偏鄉英語服務','跨年偏鄉營隊・英語教學陪伴','60%','招募中','#F59E0B'),
+        mission('🤝','憨兒陪伴活動','親手做服務・長期陪伴','80%','排程中','#22C55E'),
+        mission('🏃','盲人環台路跑 × End Polio','行動支持視障朋友・根除小兒麻痺','20%','籌備中','#8B5CF6')
+      ]),
+      footer: U.foot([ U.btn('2026–27 公益計畫','https://ngo.imaginer.club/', true) ]) },
+    /* 4. 燙金邀請函：例會邀請 + QR 入場柬 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        { type:'box', layout:'vertical', borderWidth:'2px', borderColor:P.ACC, cornerRadius:'6px', paddingAll:'6px', contents:[
+          { type:'box', layout:'vertical', borderWidth:'1px', borderColor:P.ACC, cornerRadius:'3px',
+            paddingAll:'18px', spacing:'sm', contents:[
+            txt('I N V I T A T I O N',{ size:'xxs', color:P.SUB, align:'center' }),
+            txt('敬 邀',{ size:'3xl', weight:'bold', color:P.TXT, align:'center' }),
+            txt('想像扶輪社・例會餐敘',{ size:'md', weight:'bold', color:P.ACC, align:'center' }),
+            txt('每月單數週 週二中午 12:00\n育成蕃薯藤餐廳・大安區建國南路一段181號\n首次來訪免費・歡迎攜伴',{ size:'xs', color:P.SUB, align:'center', margin:'md' }),
+            { type:'box', layout:'vertical', alignItems:'center', contents:[ U.qr(LINE_URL,'126px') ]},
+            txt('憑此柬入席・掃碼回覆出席',{ size:'xxs', color:P.SUB, align:'center' }) ]} ]}
+      ]),
+      footer: U.foot([
+        U.btn('回覆出席', LINE_URL, true),
+        U.btn('改期詢問', LINE_URL) ]) },
+    /* 5. 邀請加入：頭像堆疊 + 標語 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('JOIN & FOLLOW'), U.bTitle('邀請心中有火花的你'),
+        U.stack('40+ 位社友等你同行'),
+        txt('想像力 × 行動力。在交流與實踐中成長，一起為社會注入改變的力量。',
+          { size:'sm', color:P.SUB, margin:'md' }),
+        { type:'box', layout:'horizontal', spacing:'md', margin:'md', contents:[
+          U.stat('每月 2 次','例會餐敘'), U.stat('4 案','親手做服務') ]},
+        U.sep(),
+        txt('#想像扶輪 #實踐可能',{ size:'sm', weight:'bold', color:P.ACC, align:'center', margin:'md' })
+      ]),
+      footer: U.foot([
+        U.btn('加入想像扶輪社','https://member.imaginer.club/apply', true),
+        U.btn('Facebook','https://www.facebook.com/imaginer.club'),
+        U.btn('YouTube','https://www.youtube.com/@ImagineRotaryClub') ]) },
+  ];
+}
+
+/* ================= BNI 華資：五張 Bubble（我是/我有/我要） ================= */
+function bniBubbles(P){
+  const U = mk(P), d = THEMES.bni.data, p = PERSON;
+  const AC = [ P.MARK, P.ACC, '#F472B6', '#60A5FA' ];
+  /* BNI CI 紅按鈕：主按鈕紅底、次按鈕紅字，所有變體一致 */
+  const BNI_RED = '#C8102E';
+  const btnR = (label,uri,hot=false) => ({ type:'button', height:'sm',
+    style: hot ? 'primary' : 'link', color:BNI_RED,
+    action:{ type:'uri', label, uri } });
+  /* 引薦委託單：層級標頭 + 目標列 */
+  const tierHead = (label,color) => ({ type:'box', layout:'horizontal', alignItems:'center',
+    spacing:'sm', margin:'lg', contents:[
+    { type:'box', layout:'vertical', flex:0, cornerRadius:'99px', backgroundColor:color,
+      paddingTop:'3px', paddingBottom:'3px', paddingStart:'10px', paddingEnd:'10px', contents:[
+      txt(label,{ size:'xxs', weight:'bold', color:'#FFFFFF' }) ]},
+    { type:'box', layout:'vertical', flex:1, height:'1px', backgroundColor:'#E5E7EB', contents:[{type:'filler'}] } ]});
+  const tgtRow = (color,h,t) => ({ type:'box', layout:'horizontal', spacing:'md', margin:'sm', contents:[
+    { type:'box', layout:'vertical', flex:0, width:'8px', height:'8px', cornerRadius:'4px',
+      backgroundColor:color, contents:[{type:'filler'}] },
+    { type:'box', layout:'vertical', flex:1, contents:[
+      txt(h,{ size:'sm', weight:'bold', color:INK }),
+      txt(t,{ size:'xxs', color:GRAY }) ]} ]});
+  return [
+    /* 1. 華資分會介紹 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('BNI · GIVERS GAIN®'),
+        { type:'box', layout:'horizontal', margin:'sm', contents:[
+          { type:'filler' },
+          { type:'box', layout:'vertical', flex:0, width:'170px', backgroundColor:'#FFFFFF',
+            cornerRadius:'12px', paddingAll:'10px', contents:[
+            { type:'image', url:'https://web30.tw/fortune/BNI.png',
+              size:'full', aspectRatio:'8:5', aspectMode:'fit' } ]},
+          { type:'filler' } ]},
+        U.bTitle('華資分會・商務引薦平台'),
+        txt('BNI 是全球最大的商務引薦組織。華資分會採「一業一席」——每個行業只有一位代表，成員彼此成為對方的業務團隊。',
+          { size:'sm', color:P.SUB }),
+        { type:'box', layout:'horizontal', spacing:'sm', margin:'lg', alignItems:'center', contents:[
+          txt('四大分部',{ size:'xs', weight:'bold', color:P.ACC, flex:0 }),
+          { type:'box', layout:'vertical', flex:1, height:'1px', backgroundColor:P.SEP, contents:[{type:'filler'}] } ]},
+        { type:'box', layout:'horizontal', spacing:'md', margin:'sm', contents:[
+          U.tile('🤖','AI 軟體開發','軟體系統・AI 應用整合'),
+          U.tile('📣','企業行銷','品牌・廣告・數位行銷') ]},
+        { type:'box', layout:'horizontal', spacing:'md', margin:'md', contents:[
+          U.tile('🏭','工廠數位轉型','製造升級・智慧工廠'),
+          U.tile('🏛️','企業工商服務','財會法務・企業顧問') ]},
+        { type:'box', layout:'horizontal', spacing:'md', margin:'lg', contents:[
+          U.stat('40+','分會成員'), U.stat('一業','僅此一席'), U.stat('每週','商務例會') ]},
+        U.sep(),
+        U.li('例會時間','每週四 06:30–08:30・晨型人的黃金 2 小時'),
+        U.li('核心精神','Givers Gain® 付出者收穫——先為別人帶來生意'),
+        U.li('運作方式','一對一深談 × 週引薦 × 來賓日'),
+        { type:'box', layout:'horizontal', spacing:'sm', margin:'md', contents:[
+          U.chipbox('🤝 引薦文化', true), U.chipbox('📈 業績可量化'), U.chipbox('🌏 全球網絡') ]}
+      ]),
+      footer: U.foot([
+        btnR('預約來賓參訪', LINE_URL, true),
+        btnR('認識 BNI','https://www.bni.com.tw/') ]) },
+    /* 2. 我是 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('WHO I AM・我是'),
+        U.head(p.name, d.chapter + '・' + d.cat, p.avatar),
+        { type:'box', layout:'horizontal', spacing:'sm', margin:'md', contents:[
+          U.chipbox('🎯 ' + d.cat, true), U.chipbox('禹動科技整合・執行長'), U.chipbox('台北想像扶輪社・社長') ]},
+        U.quoteBar('深耕數位 20 年，Make.com 官方技術夥伴。現任禹動科技整合股份有限公司執行長，幫企業把重複工作變自動化，把人留給決策。'),
+        U.sep(),
+        txt('經歷速覽',{ size:'xxs', color:P.ACC }),
+        U.li('現任','禹動科技整合執行長・炘世紀數位董事長'),
+        U.li('2026–27 台北想像扶輪社 社長','國際扶輪 3481 地區・第 8 分區'),
+        U.li('BNI 華資分會 創始團隊・資訊長','Givers Gain® 引薦文化實踐者'),
+        U.li('20 年連續創業','滔客傳媒（2015）・GOLOOK（2010）・炘世紀（2004）'),
+        U.li('數位媒體與電商','500 萬粉絲社群・200+ 場直播導購'),
+        U.sep(),
+        { type:'box', layout:'vertical', spacing:'sm', contents:[
+          U.row('LINE', p.lineId), U.row('TEL', p.phone),
+          U.row('MAIL', d.email), U.row('WEB', d.web) ]}
+      ]),
+      footer: U.foot([
+        btnR('加我 LINE 好友', LINE_URL, true),
+        btnR('官方網站', d.webUrl) ]) },
+    /* 3. 我有：人脈資源（我能給夥伴的引薦池） */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('WHAT I HAVE・我有'),
+        U.bTitle('我有的人脈與資源'),
+        txt('Givers Gain®——這些是我能主動介紹給夥伴的人脈池：',{ size:'xs', color:P.SUB }),
+        { type:'box', layout:'horizontal', spacing:'md', margin:'md', contents:[
+          U.tile('🏢','100+ 企業決策者','導入過自動化的中小企業主與二代'),
+          U.tile('🎓','200+ 學員','跨產業主管與專業工作者') ]},
+        { type:'box', layout:'horizontal', spacing:'md', margin:'md', contents:[
+          U.tile('👥','自動化社團','5,000+ 社群人數'),
+          U.tile('🧑‍🏫','20+ 講師顧問群','企業級專業顧問・FDE 自動化導入') ]},
+        { type:'box', layout:'horizontal', spacing:'md', margin:'md', contents:[
+          U.tile('⚙️','扶輪×公協會','3481 地區社長圈・公協會理監事'),
+          U.tile('📺','數位媒體圈','500 萬粉絲團・直播與媒體資源') ]},
+        U.sep(),
+        U.li('想接觸中小企業主','我的客戶群與學員裡直接對接'),
+        U.li('想要講師舞台／曝光','課程、直播、粉絲團可安排合作'),
+        U.li('想進公協會體系','扶輪與商會人脈引薦入場'),
+        U.li('顧問輔導公司','多家企業管顧公司合作資源')
+      ]),
+      footer: U.foot([ btnR('告訴我你想認識誰', LINE_URL, true) ]) },
+    /* 4. 我要：三層引薦資源需求（引薦委託單白紙卡） */
+    { type:'bubble', size:'giga',
+      body: U.solid([
+        txt('🤝 WHAT I WANT・我要的引薦',{ size:'xxs', color:P.SUB, align:'center' }),
+        { type:'box', layout:'vertical', cornerRadius:'12px', backgroundColor:PAPER,
+          paddingAll:'16px', margin:'md', contents:[
+          txt('引 薦 委 託 單',{ size:'lg', weight:'bold', color:INK, align:'center' }),
+          txt('REFERRAL REQUEST・三層引薦・' + d.chapter,{ size:'xxs', color:FAINT, align:'center', margin:'sm' }),
+          { type:'box', layout:'vertical', height:'2px', backgroundColor:'#B50E29', margin:'md', contents:[{type:'filler'}] },
+          tierHead('短期引薦・本週可給','#B50E29'),
+          tgtRow('#B50E29','50–200 人企業主／二代','有數位轉型壓力、想導入 AI'),
+          tgtRow('#B50E29','人資・營運主管','部門重複作業多、常態加班'),
+          tierHead('中期引薦・本季布局','#D97706'),
+          tgtRow('#D97706','連鎖門市／電商品牌','跨店資料整合、客服自動化'),
+          tgtRow('#D97706','公協會・企業大學','想開 AI 實戰課程與認證'),
+          tierHead('夢幻引薦・年度目標','#7C3AED'),
+          tgtRow('#7C3AED','上市櫃集團 數位轉型長（CDO／CIO）','一場企業內訓，開啟長期顧問合作'),
+          tgtRow('#7C3AED','海外經銷與代理商','Smart4A 方案出海・共拓華語市場'),
+          { type:'separator', color:'#E5E7EB', margin:'lg' },
+          txt('一句話引薦我：',{ size:'xxs', color:GRAY, margin:'md' }),
+          txt('「他能讓公司員工少加班、把重複工作變自動化，達到降本增效的成果。」',{ size:'sm', weight:'bold', color:'#B50E29' }),
+          { type:'box', layout:'vertical', position:'absolute', offsetEnd:'6px', offsetTop:'0px',
+            width:'72px', height:'72px', cornerRadius:'36px',
+            borderWidth:'3px', borderColor:'#B50E29B3', justifyContent:'center', contents:[
+            txt('★ GIVERS GAIN ★',{ size:'xxs', color:'#B50E29B3', align:'center' }),
+            txt('感謝引薦',{ size:'sm', weight:'bold', color:'#B50E29', align:'center' }) ]} ]},
+        txt('引薦成交，我必當面致謝＋回報進度',{ size:'xxs', color:P.SUB, align:'center' })
+      ]),
+      footer: U.foot([
+        btnR('我想引薦朋友給你', LINE_URL, true),
+        btnR('先約一對一深談', LINE_URL) ]) },
+    /* 5. Smart4A 企業培訓與服務 + 重要產品 */
+    { type:'bubble', size:'giga',
+      body: U.body([
+        U.eyebrow('SMART4A SERVICES'), U.bTitle('企業培訓 × 導入服務'),
+        txt('整合 AI・API・Analytics・Automation 四大技術，Make.com 官方認證技術夥伴。',{ size:'xs', color:P.SUB }),
+        { type:'box', layout:'horizontal', spacing:'sm', margin:'lg', alignItems:'center', contents:[
+          txt('🎓 企業培訓',{ size:'xs', weight:'bold', color:P.ACC, flex:0 }),
+          { type:'box', layout:'vertical', flex:1, height:'1px', backgroundColor:P.SEP, contents:[{type:'filler'}] } ]},
+        U.li('FDE 四階段課程','蓋房子→水電→管家→員工，養成企業自動化架構師'),
+        U.li('超級個體 Agent Skill 養成班','打造個人 AI 分身，Skill＋Memory 實戰'),
+        U.li('智慧客服／助理 DIY 實戰營','從設計到上線，非工程師也能完成'),
+        { type:'box', layout:'horizontal', spacing:'sm', margin:'lg', alignItems:'center', contents:[
+          txt('🛠 導入服務',{ size:'xs', weight:'bold', color:P.ACC, flex:0 }),
+          { type:'box', layout:'vertical', flex:1, height:'1px', backgroundColor:P.SEP, contents:[{type:'filler'}] } ]},
+        U.li('90 天企業陪跑','顧問駐點＋週會推進，導入即落地'),
+        U.li('自動化系統建置','Make／n8n／Dify 客製流程與系統整合'),
+        U.li('AI Agent 職訓中心','企業專屬 AI 員工的訓練與部署'),
+        { type:'box', layout:'horizontal', spacing:'sm', margin:'lg', alignItems:'center', contents:[
+          txt('📦 重要產品',{ size:'xs', weight:'bold', color:P.ACC, flex:0 }),
+          { type:'box', layout:'vertical', flex:1, height:'1px', backgroundColor:P.SEP, contents:[{type:'filler'}] } ]},
+        { type:'box', layout:'horizontal', spacing:'md', margin:'sm', contents:[
+          U.tile('🧩','make.fan','API 套件市集・亞洲在地 API 整合'),
+          U.tile('🏢','Smart4A 企業 OS','人資・排程・社群發布模組化套件') ]},
+        { type:'box', layout:'horizontal', spacing:'md', margin:'md', contents:[
+          U.tile('🧭','SPEAK 治理框架','Agent 權限與治理方法論'),
+          U.tile('🧠','M8D 智慧架構','Make 骨架×n8n 神經×Dify 大腦') ]},
+      ]),
+      footer: U.foot([
+        btnR('預約免費健檢', LINE_URL, true),
+        btnR('官方網站', d.webUrl) ]) },
+  ];
+}
+
+/* ================= 早安圖：五張 Bubble（含即時資料） ================= */
+function morningBubbles(P){
+  const U = mk(P), w = LIVE.weather, p = PERSON;
+
+  /* 1. 早安卡 */
+  const b1 = { type:'bubble', size:'giga',
+    body: U.body([
+      U.eyebrow('GOOD MORNING'),
+      { type:'box', layout:'horizontal', alignItems:'flex-end', contents:[
+        txt('早安',{ size:'3xl', weight:'bold', color:P.TXT, flex:0 }),
+        { type:'box', layout:'vertical', flex:0, margin:'md', paddingAll:'6px',
+          paddingStart:'10px', paddingEnd:'10px', cornerRadius:'99px',
+          backgroundColor:P.CHIP, borderWidth:'1px', borderColor:P.SEP, contents:[
+          txt('節氣・'+currentSolarTerm(),{ size:'xs', weight:'bold', color:P.ACC }) ]}
+      ]},
+      txt(todayDateStr(),{ size:'sm', color:P.SUB, margin:'sm' }),
+      txt(todayGreeting(),{ size:'md', weight:'bold', color:P.TXT, margin:'lg' }),
+      ...(w ? [{
+        type:'box', layout:'horizontal', spacing:'lg', margin:'xl', paddingAll:'14px',
+        cornerRadius:'14px', backgroundColor:P.CHIP, borderWidth:'1px', borderColor:P.SEP,
+        alignItems:'center', contents:[
+          txt(w.ico,{ size:'3xl', flex:0 }),
+          { type:'box', layout:'vertical', flex:1, contents:[
+            txt(`${w.city}・${w.desc}`,{ size:'md', weight:'bold', color:P.TXT }),
+            txt(`降雨機率 ${w.rain}%`,{ size:'xs', color:P.SUB }) ]},
+          { type:'box', layout:'vertical', flex:0, contents:[
+            txt(`${w.max}°`,{ size:'xxl', weight:'bold', color:P.TXT, align:'end' }),
+            txt(`低溫 ${w.min}°`,{ size:'xxs', color:P.SUB, align:'end' }) ]}
+        ]}] : []),
+      U.sep(),
+      txt('今日一句',{ size:'xxs', color:P.ACC }),
+      txt('「' + todayQuote() + '」',{ size:'md', weight:'bold', color:P.TXT, margin:'sm' }),
+      txt('— 丁禹勝 Vincent 敬上，祝您順心如意 —',{ size:'xs', color:P.SUB, align:'center', margin:'xl' })
+    ]),
+    footer: U.foot([ U.btn('加我 LINE 好友', LINE_URL, true) ]) };
+
+  /* 2. 一周天氣：列表 + 每日溫度範圍條（座標軸 15–38°C） */
+  const T_LO = 15, T_HI = 38, SPAN = T_HI - T_LO;
+  const clampPct = v => Math.max(0, Math.min(100, v));
+  const weekRows = (LIVE.week||[]).map(d => {
+    const startPct = clampPct((d.min - T_LO)/SPAN*100);
+    const widthPct = clampPct((d.max - d.min)/SPAN*100) || 4;
+    return { type:'box', layout:'vertical', spacing:'xs', margin:'sm', contents:[
+      { type:'box', layout:'horizontal', spacing:'md', alignItems:'center', contents:[
+        txt(d.wk,{ size:'sm', weight:'bold', color: d.wk==='今天'?P.ACC:P.TXT, flex:2 }),
+        txt(d.ico,{ size:'md', flex:1, align:'center' }),
+        txt(d.desc,{ size:'xxs', color:P.SUB, flex:3 }),
+        txt(`💧${d.rain}%`,{ size:'xxs', color:P.SUB, flex:2, align:'end' }),
+        txt(`${d.max}°/${d.min}°`,{ size:'xs', weight:'bold', color:P.TXT, flex:3, align:'end' }) ]},
+      { type:'box', layout:'vertical', height:'5px', cornerRadius:'3px', backgroundColor:P.CHIP, contents:[
+        { type:'box', layout:'vertical', position:'absolute',
+          offsetStart:startPct.toFixed(0)+'%', offsetTop:'0px',
+          width:widthPct.toFixed(0)+'%', height:'5px', cornerRadius:'3px',
+          background:{ type:'linearGradient', angle:'90deg', startColor:P.MARK, endColor:P.ACC },
+          contents:[{ type:'filler' }] } ]} ]};
+  });
+  const wkStats = LIVE.week ? [
+    { type:'box', layout:'horizontal', spacing:'md', margin:'md', contents:[
+      mk(P).stat(Math.max(...LIVE.week.map(d=>d.max))+'°','本週最高'),
+      mk(P).stat(Math.min(...LIVE.week.map(d=>d.min))+'°','本週最低'),
+      mk(P).stat(LIVE.week.filter(d=>d.rain>=50).length+' 天','可能降雨') ]} ] : [];
+  const b2 = { type:'bubble', size:'giga',
+    body: U.body([
+      U.eyebrow('WEEKLY FORECAST'),
+      U.bTitle(`未來一週天氣${w ? '・'+w.city : ''}`),
+      ...(weekRows.length ? weekRows : [ txt('（天氣資料暫時無法取得）',{ size:'sm', color:P.SUB }) ]),
+      ...wkStats,
+      U.sep(),
+      txt('溫度條為 15–38°C 座標・資料來源 Open-Meteo',{ size:'xxs', color:P.SUB, align:'center' })
+    ]) };
+
+  /* 3. 晨間快報：白紙報紙卡 */
+  const newsItems = (LIVE.news||[]).map((n,i)=>({
+    type:'box', layout:'horizontal', spacing:'md', margin:'md',
+    action:{ type:'uri', label:'開啟新聞', uri:n.link }, contents:[
+      { type:'box', layout:'vertical', flex:0, width:'20px', height:'20px',
+        cornerRadius:'10px', backgroundColor:'#111827', justifyContent:'center', contents:[
+        txt(String(i+1),{ size:'xxs', weight:'bold', color:PAPER, align:'center' }) ]},
+      txt(n.title,{ size:'sm', color:INK, flex:1, maxLines:3 }) ]}));
+  const b3 = { type:'bubble', size:'giga',
+    body: U.solid([
+      txt('☕ MORNING PRESS・晨讀 3 分鐘',{ size:'xxs', color:P.SUB, align:'center' }),
+      { type:'box', layout:'vertical', cornerRadius:'12px', backgroundColor:PAPER,
+        paddingAll:'16px', margin:'md', contents:[
+        txt('晨 間 快 報',{ size:'lg', weight:'bold', color:INK, align:'center' }),
+        txt('DAILY DIGEST・' + todayDateShort(),{ size:'xxs', color:FAINT, align:'center', margin:'sm' }),
+        { type:'box', layout:'vertical', height:'2px', backgroundColor:'#111827', margin:'md', contents:[{type:'filler'}] },
+        ...(newsItems.length ? newsItems : [ txt('（新聞暫時無法取得）',{ size:'sm', color:GRAY, margin:'md' }) ]),
+        { type:'separator', color:'#E5E7EB', margin:'lg' },
+        { type:'box', layout:'horizontal', margin:'md', paddingStart:'30px', paddingEnd:'30px', contents:[ barcodeBox('18px') ]},
+        txt('第 ' + isoWeek() + ' 週・點標題閱讀完整報導',{ size:'xxs', color:FAINT, align:'center', margin:'sm' }) ]}
+    ]),
+    footer: U.foot([
+      U.btn('看更多新聞','https://news.google.com/?hl=zh-TW&gl=TW&ceid=TW:zh-Hant', true) ]) };
+
+  /* 4. 一周運勢：卦象 + 能量條 + 四維 + 幸運 chips */
+  const F = weekFortune();
+  const fortuneRows = F.aspects.map((a,i) =>
+    U.barRow(a.name + '　' + a.stars, a.n + '.0', (a.n*20)+'%', [P.MARK,P.ACC,'#F472B6','#60A5FA'][i%4]));
+  const b4 = { type:'bubble', size:'giga',
+    body: U.body([
+      U.eyebrow('WEEKLY FORTUNE'),
+      U.bTitle(`本週運勢・第 ${F.wk} 週`),
+      { type:'box', layout:'horizontal', spacing:'lg', paddingAll:'14px', cornerRadius:'14px',
+        backgroundColor:P.CHIP, borderWidth:'1px', borderColor:P.SEP, alignItems:'center', contents:[
+        { type:'box', layout:'vertical', flex:0, width:'54px', height:'54px', cornerRadius:'12px',
+          borderWidth:'1.5px', borderColor:P.ACC, justifyContent:'center', contents:[
+          txt('卦',{ size:'xl', weight:'bold', color:P.ACC, align:'center' }) ]},
+        { type:'box', layout:'vertical', flex:1, contents:[
+          txt(F.hexName,{ size:'lg', weight:'bold', color:P.TXT }),
+          txt(F.hexText,{ size:'xs', color:P.SUB }) ]} ]},
+      U.barRow('本週能量', F.energy+'%', F.energy+'%'),
+      U.sep(),
+      ...fortuneRows,
+      { type:'box', layout:'horizontal', spacing:'sm', margin:'md', contents:[
+        U.chipbox('🎨 幸運色・'+F.color, true), U.chipbox('🔢 幸運數字・'+F.num) ]},
+      txt('卦象週更・僅供參考，吉凶由心，行動由己',{ size:'xxs', color:P.SUB, align:'center', margin:'md' })
+    ]),
+    footer: U.foot([ U.btn('想收到每日好籤？加我 LINE', LINE_URL, true) ]) };
+
+  /* 5. 今日吉曆：老黃曆白紙卡 + 宜忌 + 方位 + 指數 + 籤語 + 紅印章 */
+  const A = todayAlmanac();
+  const almCol = (title,items,bg,fg) => ({ type:'box', layout:'vertical', flex:1, contents:[
+    { type:'box', layout:'vertical', cornerRadius:'6px', backgroundColor:bg, paddingAll:'5px', contents:[
+      txt(title,{ size:'xs', weight:'bold', color:fg, align:'center' }) ]},
+    ...items.map(t => txt(t,{ size:'xs', color:'#374151', align:'center', margin:'sm' })) ]});
+  const almChip = t => ({ type:'box', layout:'vertical', flex:0, cornerRadius:'99px',
+    backgroundColor:'#FEF3C7', paddingTop:'4px', paddingBottom:'4px',
+    paddingStart:'10px', paddingEnd:'10px', contents:[
+    txt(t,{ size:'xxs', weight:'bold', color:'#92400E' }) ]});
+  const dirCard = (label,val,bg,fg) => ({ type:'box', layout:'vertical', flex:1,
+    cornerRadius:'10px', backgroundColor:bg, paddingAll:'10px', contents:[
+    txt(label,{ size:'xxs', weight:'bold', color:fg, align:'center' }),
+    txt(val,{ size:'lg', weight:'bold', color:'#1F2937', align:'center', margin:'sm' }) ]});
+  const dot = on => ({ type:'box', layout:'vertical', flex:0, width:'11px', height:'11px',
+    cornerRadius:'6px', backgroundColor: on ? '#B91C1C' : '#E5E7EB', contents:[{ type:'filler' }] });
+  const rateRow = r => ({ type:'box', layout:'horizontal', spacing:'md', margin:'md',
+    alignItems:'center', contents:[
+    txt(r.name,{ size:'sm', weight:'bold', color:'#374151', flex:2 }),
+    { type:'box', layout:'horizontal', spacing:'sm', flex:6, contents:
+      Array.from({length:5},(_,i)=>dot(i<r.n)) } ]});
+  const b5 = { type:'bubble', size:'giga',
+    body: U.solid([
+      txt('🏮 今日吉曆・老黃曆',{ size:'xxs', color:P.SUB, align:'center' }),
+      { type:'box', layout:'vertical', cornerRadius:'12px', backgroundColor:PAPER,
+        paddingAll:'16px', margin:'md', contents:[
+        txt('吉',{ size:'3xl', weight:'bold', color:'#B91C1C', align:'center' }),
+        txt(todayDateStr() + '・' + currentSolarTerm(),{ size:'xxs', color:GRAY, align:'center', margin:'sm' }),
+        { type:'separator', color:'#E5E7EB', margin:'lg' },
+        { type:'box', layout:'horizontal', spacing:'lg', margin:'md', contents:[
+          almCol('宜', A.yi, '#DCFCE7', '#166534'),
+          almCol('忌', A.ji, '#FEE2E2', '#B91C1C') ]},
+        { type:'separator', color:'#E5E7EB', margin:'lg' },
+        /* 吉時／沖／五行 chips */
+        { type:'box', layout:'horizontal', spacing:'sm', margin:'md', justifyContent:'center', contents:[
+          almChip('吉時・'+A.hour), almChip('沖・'+A.clash), almChip('五行・'+A.wuxing) ]},
+        /* 方位 2×2 */
+        { type:'box', layout:'horizontal', spacing:'md', margin:'lg', contents:[
+          dirCard('財神方位', A.dirWealth, '#FEF9E7', '#B7791F'),
+          dirCard('貴神方位', A.dirNoble , '#EFF6FF', '#2563EB') ]},
+        { type:'box', layout:'horizontal', spacing:'md', margin:'md', contents:[
+          dirCard('喜神方位', A.dirJoy, '#FDF2F8', '#DB2777'),
+          dirCard('三合生肖', A.sanhe.join('・'), '#F0FDF4', '#16A34A') ]},
+        /* 今日指數 */
+        { type:'box', layout:'vertical', margin:'lg', contents: A.rates.map(rateRow) },
+        /* 今日籤語 */
+        { type:'box', layout:'vertical', margin:'lg', cornerRadius:'10px',
+          borderWidth:'1px', borderColor:'#E5E7EB', paddingAll:'14px', contents:[
+          txt('☯ 今日籤語',{ size:'xxs', weight:'bold', color:'#92400E', align:'center' }),
+          txt('「'+A.omen+'」',{ size:'md', weight:'bold', color:'#1F2937', align:'center', margin:'sm' }) ]},
+        /* 紅印章（右上） */
+        { type:'box', layout:'vertical', position:'absolute', offsetEnd:'6px', offsetTop:'0px',
+          width:'72px', height:'72px', cornerRadius:'36px',
+          borderWidth:'3px', borderColor:'#B91C1CB3', justifyContent:'center', contents:[
+          txt('★ 日日好籤 ★',{ size:'xxs', color:'#B91C1CB3', align:'center' }),
+          txt('平安',{ size:'md', weight:'bold', color:'#B91C1C', align:'center' }) ]} ]},
+      txt('僅供參考・吉凶由心，行動由己',{ size:'xxs', color:P.SUB, align:'center' })
+    ]),
+    footer: U.foot([ U.btn('收到每日吉曆？加我 LINE', LINE_URL, true) ]) };
+
+  return [ b1, b2, b3, b4, b5 ];
+}
+
+const BUILDERS = { smart4a:smart4aBubbles, rotary:rotaryBubbles, bni:bniBubbles, morning:morningBubbles };
+function buildMessage(){
+  const T = THEMES[activeTheme];
+  const P = T.variants[sel[activeTheme]].flex;
+  return { type:'flex', altText:T.altText,
+    contents:{ type:'carousel', contents: BUILDERS[activeTheme](P) } };
+}
+
+/* ================= HTML 預覽 ================= */
+const $ = id => document.getElementById(id);
+const li = (h,d)=>`<div class="li"><span class="dot2">◆</span><div><b>${h}</b><br><span>${d}</span></div></div>`;
+const rowsHtml = rows => rows.map(([k,v])=>`<div class="r"><span class="k">${k}</span><span>${v}</span></div>`).join('');
+const eb = t => `<div class="eyebrow"><span>${t}</span></div>`;
+const brow = (l,v,pct,color)=>`<div class="brow"><div class="bl"><span>${l}</span><b>${v}</b></div>
+  <div class="pbar"><div class="pfill" style="width:${pct}${color?`;background:${color}`:''}"></div></div></div>`;
+const stackH = label => `<div class="stackrow">
+  ${AVATARS.map((u,i)=>`<img src="${u}" style="left:${i*28}px" alt="">`).join('')}
+  <span class="stlabel" style="left:${(AVATARS.length-1)*28+56}px">${label}</span></div>`;
+const gearH = (t,hl)=>`<span class="gear${hl?' hl':''}">${t}</span>`;
+
+function previewSmart4a(){
+  const d = THEMES.smart4a.data, p = PERSON;
+  const AC = ['var(--mark)','var(--acc)','#F472B6','#60A5FA'];
+  const tile=(i,n,de)=>`<div class="mtile"><div class="mi">${i}</div><div class="mn">${n}</div><div class="md2">${de}</div></div>`;
+  const layer=(i,n,de,lv,hl)=>`<div class="slayer${hl?' hl':''}"><span class="si">${i}</span>
+    <span class="sn"><b>${n}</b><span>${de}</span></span><span class="sr">${lv}</span></div>`;
+  return `
+  <div class="bubble"><div class="bb-body">
+    ${eb('SMART4A · DIGITAL MEISHI')}
+    <div class="card-top"><span class="avatar-ring"><img class="avatar" src="${p.avatar}" alt=""></span>
+      <div><div class="name">${p.name}</div><div class="org">${d.org}</div></div></div>
+    <div class="title-s">${d.title}</div>
+    <div class="gearrow">${gearH('🏅 Make 官方夥伴',1)}${gearH('FDE 架構師')}</div>
+    <div class="tagline">${d.tagline}</div><div class="sep"></div>
+    <div class="rows">${rowsHtml([['LINE',p.lineId],['TEL',p.phone],['MAIL',d.email],['WEB',d.web],['ADDR',d.addr]])}</div>
+    <div class="seal">${THEMES.smart4a.sealTxt}</div></div>
+    <div class="bb-foot"><div class="fbtn hot">加我 LINE 好友</div><div class="fbtn ghost">官方網站</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('TRACK RECORD')}<div class="b-title">實績儀表板</div>
+    ${brow('⚙️ AI 自動化・Level 5 認證 ×7','98','98%',AC[0])}
+    ${brow('📣 數位媒體・500 萬粉絲','90','90%',AC[1])}
+    ${brow('🛒 電子商務・200+ 場直播','85','85%',AC[2])}
+    <div class="sep"></div>
+    <div class="stat-grid"><div class="stat"><b>20+</b><span>自動化流程規劃</span></div><div class="stat"><b>100+</b><span>企業流程優化</span></div>
+    <div class="stat"><b>50+</b><span>AI 整合應用</span></div><div class="stat"><b>17 年</b><span>數位創業資歷</span></div></div>
+    <div class="gearrow">${gearH('Make',1)}${gearH('n8n')}${gearH('Dify')}${gearH('Claude Code')}</div></div>
+    <div class="bb-foot"><div class="fbtn hot">看客戶案例</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('ARCHITECTURE')}<div class="b-title">Smart4A × M8D 架構</div>
+    <div class="tiles">
+      ${tile('🧠','AI','智能決策・NLP')}${tile('🔌','API','系統無縫串接')}
+      ${tile('📊','Analytics','數據驅動洞察')}${tile('⚡','Automation','流程自動化')}
+    </div>
+    <div class="sep"></div>
+    <div class="title-s">M8D＝My Body，賦予 AI 運作的身體</div>
+    <div class="stackbld">
+      ${layer('🧠','Dify — 大腦','語言與認知系統','L3')}
+      ${layer('🕸️','n8n — 神經','訊息傳遞與系統連接','L2',1)}
+      ${layer('🦴','Make — 骨架','系統基礎結構與支撐','L1')}
+      <div class="sground"></div>
+    </div>
+    <div class="title-s" style="text-align:center">Bridge 橋接層・打通地基</div></div>
+    <div class="bb-foot"><div class="fbtn hot">了解 M8D 架構</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('TEACHING')}<div class="b-title">教學與工作坊</div>
+    ${li('智慧客服 DIY 實戰營','從設計到上線，打造智能客服')}
+    ${li('3 分鐘打造自動化流程','快速掌握概念與實作')}
+    ${li('低程式碼工作流程再設計','非技術人員也能優化流程')}
+    <div class="stat-grid"><div class="stat"><b>1,200+</b><span>培訓學員</span></div><div class="stat"><b>4.9 ★</b><span>課程評分</span></div></div>
+    <div class="frame" style="margin-top:14px"><div class="inner" style="padding:14px">
+      <div class="quote" style="margin:0;text-align:center">「技術不該被少數人壟斷，<br>而是每個人都該擁有的超能力。」</div></div></div></div>
+    <div class="bb-foot"><div class="fbtn hot">查詢近期開課</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('CONNECT')}<div class="b-title">加入自動化社群</div>
+    ${stackH('+3,800 位自動化同好')}
+    <div class="sep"></div>
+    <div class="title-s" style="text-align:center">掃碼加 LINE，領取「3 分鐘自動化」入門包</div>
+    <div class="qrbox" style="width:140px"><img src="${QR(LINE_URL)}" alt="QR"></div>
+    <div class="title-s" style="text-align:center">🟢 每週四晚間・YouTube 直播教學</div></div>
+    <div class="bb-foot"><div class="fbtn hot">YouTube｜MAKETW</div><div class="fbtn ghost">Facebook</div><div class="fbtn ghost">LinkedIn</div></div></div>`;
+}
+
+function previewRotary(){
+  const d = THEMES.rotary.data, p = PERSON;
+  const mission=(i,n,de,pct,st,sc)=>`<div class="mission">
+    <div class="mh">${i} <span>${n}</span><span class="ms" style="background:${sc}">${st}</span></div>
+    <div class="mt">${de}</div>
+    <div class="pbar" style="margin-top:8px"><div class="pfill" style="width:${pct}"></div></div></div>`;
+  return `
+  <div class="bubble"><div class="bb-body">
+    ${eb('IMAGINE ROTARY · 2026–27')}
+    <div class="card-top"><span class="avatar-ring"><img class="avatar" src="${p.avatar}" alt=""></span>
+      <div><div class="name">${p.name}</div><div class="org">${d.org}</div></div></div>
+    <div class="title-s">${d.title}｜${d.addr}</div>
+    <div class="gearrow">${gearH('⚙️ 3481 地區',1)}${gearH('第 8 分區')}</div>
+    <div class="tagline">${d.tagline}</div><div class="sep"></div>
+    <div class="rows">${rowsHtml([['LINE',p.lineId],['TEL',p.phone],['MAIL',d.email],['WEB',d.web]])}</div>
+    <div class="seal">${THEMES.rotary.sealTxt}</div></div>
+    <div class="bb-foot"><div class="fbtn hot">加我 LINE 好友</div><div class="fbtn ghost">想像扶輪社官網</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('ABOUT US')}<div class="b-title">關於台北想像扶輪社</div>
+    <div class="title-s">30、40 歲為主，創新多元的年輕扶輪社。重視家庭一同學習成長，親手做服務。</div>
+    <div class="stat-grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:12px">
+      <div class="stat"><b>40+</b><span>活躍社友</span></div><div class="stat"><b>12+</b><span>年度服務案</span></div><div class="stat"><b>8</b><span>分區</span></div></div>
+    <div class="sep"></div>
+    ${li('例會時間','每月單數週 週二中午 12:00–14:30')}${li('例會地點','育成蕃薯藤餐廳（建國高架橋下）')}${li('社群定位','扶輪傳承 × 世代共好')}</div>
+    <div class="bb-foot"><div class="fbtn hot">預約來訪例會</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('SERVICE 2026–27')}<div class="b-title">年度公益任務板</div>
+    <div class="title-s">「進來學習，出去服務。」以 AI 教學＋落地實戰，協助 4 家 NGO 完成數位導入。</div>
+    ${mission('🤖','NGO 數位導入陪跑','四家不同規模 NGO・AI 工具導入','35%','進行中','#3B82F6')}
+    ${mission('🏫','偏鄉英語服務','跨年偏鄉營隊・英語教學陪伴','60%','招募中','#F59E0B')}
+    ${mission('🤝','憨兒陪伴活動','親手做服務・長期陪伴','80%','排程中','#22C55E')}
+    ${mission('🏃','盲人環台路跑 × End Polio','支持視障朋友・根除小兒麻痺','20%','籌備中','#8B5CF6')}</div>
+    <div class="bb-foot"><div class="fbtn hot">2026–27 公益計畫</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    <div class="frame"><div class="inner">
+      <div class="inv-eye">I N V I T A T I O N</div>
+      <div class="inv-t">敬 邀</div>
+      <div class="inv-s">想像扶輪社・例會餐敘</div>
+      <div class="inv-d">每月單數週 週二中午 12:00<br>育成蕃薯藤餐廳・建國南路一段181號<br>首次來訪免費・歡迎攜伴</div>
+      <div class="qrbox" style="width:126px"><img src="${QR(LINE_URL)}" alt="QR"></div>
+      <div class="inv-d">憑此柬入席・掃碼回覆出席</div>
+    </div></div></div>
+    <div class="bb-foot"><div class="fbtn hot">回覆出席</div><div class="fbtn ghost">改期詢問</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('JOIN &amp; FOLLOW')}<div class="b-title">邀請心中有火花的你</div>
+    ${stackH('40+ 位社友等你同行')}
+    <div class="title-s">想像力 × 行動力。在交流與實踐中成長，一起為社會注入改變的力量。</div>
+    <div class="stat-grid" style="margin-top:12px"><div class="stat"><b>每月 2 次</b><span>例會餐敘</span></div><div class="stat"><b>4 案</b><span>親手做服務</span></div></div>
+    <div class="sep"></div><div class="quote" style="text-align:center">#想像扶輪 #實踐可能</div></div>
+    <div class="bb-foot"><div class="fbtn hot">加入想像扶輪社</div><div class="fbtn ghost">Facebook</div><div class="fbtn ghost">YouTube</div></div></div>`;
+}
+
+function previewMorning(){
+  const w = LIVE.weather;
+  const wx = w ? `
+    <div class="wx"><div class="ico">${w.ico}</div>
+      <div><div class="t1">${w.city}・${w.desc}</div><div class="t2">降雨機率 ${w.rain}%</div></div>
+      <div class="temp"><b>${w.max}°</b><span>低溫 ${w.min}°</span></div></div>`
+    : `<div class="wx"><div class="skel">天氣載入中…</div></div>`;
+  const T_LO=15, T_HI=38, SPAN=T_HI-T_LO;
+  const cp = v => Math.max(0,Math.min(100,v));
+  const weekRows = LIVE.week
+    ? `<div class="wk-table">${LIVE.week.map(d=>`
+        <div class="wk-row">
+          <span class="d ${d.wk==='今天'?'today':''}">${d.wk}</span>
+          <span class="i">${d.ico}</span><span class="ds" style="color:var(--sub);font-size:11px">${d.desc}</span>
+          <span class="rn">💧${d.rain}%</span><span class="tp">${d.max}°/${d.min}°</span>
+          <span class="tbar"><span class="tfill" style="left:${cp((d.min-T_LO)/SPAN*100).toFixed(0)}%;width:${(cp((d.max-d.min)/SPAN*100)||4).toFixed(0)}%"></span></span>
+        </div>`).join('')}</div>`
+    : `<div class="skel">一週天氣載入中…</div>`;
+  const wkStats = LIVE.week ? `
+    <div class="stat-grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:12px">
+      <div class="stat"><b>${Math.max(...LIVE.week.map(d=>d.max))}°</b><span>本週最高</span></div>
+      <div class="stat"><b>${Math.min(...LIVE.week.map(d=>d.min))}°</b><span>本週最低</span></div>
+      <div class="stat"><b>${LIVE.week.filter(d=>d.rain>=50).length} 天</b><span>可能降雨</span></div></div>` : '';
+  const news = LIVE.news
+    ? LIVE.news.map((n,i)=>`<div class="nitem"><span class="no">${i+1}</span><span>${n.title}</span></div>`).join('')
+    : `<div class="skel" style="color:#9CA3AF;padding:10px 0">新聞載入中…（來源忙碌時會自動重試）</div>`;
+  const F = weekFortune();
+  const AC = ['var(--mark)','var(--acc)','#F472B6','#60A5FA'];
+  const A = todayAlmanac();
+  return `
+  <div class="bubble"><div class="bb-body">
+    ${eb('GOOD MORNING')}
+    <div class="mgreet">早安<span class="termchip">節氣・${currentSolarTerm()}</span></div>
+    <div class="mdate">${todayDateStr()}</div>
+    <div class="greet-line">${todayGreeting()}</div>
+    ${wx}
+    <div class="sep"></div>
+    <div class="eyebrow"><span>今日一句</span></div>
+    <div class="quote">「${todayQuote()}」</div>
+    <div class="title-s" style="text-align:center;margin-top:14px">— 丁禹勝 Vincent 敬上，祝您順心如意 —</div>
+    <div class="seal">${THEMES.morning.sealTxt}</div></div>
+    <div class="bb-foot"><div class="fbtn hot">加我 LINE 好友</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('WEEKLY FORECAST')}<div class="b-title">未來一週天氣${w?'・'+w.city:''}</div>
+    ${weekRows}
+    ${wkStats}
+    <div class="sep"></div>
+    <div class="title-s" style="text-align:center">溫度條為 15–38°C 座標・資料來源 Open-Meteo</div></div></div>
+  <div class="bubble"><div class="bb-body solid">
+    <div class="title-s" style="text-align:center;margin:0 0 10px">☕ MORNING PRESS・晨讀 3 分鐘</div>
+    <div class="paper">
+      <div class="phead">晨 間 快 報</div>
+      <div class="psub">DAILY DIGEST・${todayDateShort()}</div>
+      <div class="pline"></div>
+      ${news}
+      <div class="pline thin"></div>
+      <div style="display:flex;padding:0 30px;margin-top:10px"><div class="rbar" style="flex:1;height:18px"></div></div>
+      <div class="rno">第 ${isoWeek()} 週・點標題閱讀完整報導</div>
+    </div></div>
+    <div class="bb-foot"><div class="fbtn hot">看更多新聞</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('WEEKLY FORTUNE')}<div class="b-title">本週運勢・第 ${F.wk} 週</div>
+    <div class="hexcard" style="display:flex;gap:14px;align-items:center">
+      <div style="width:54px;height:54px;border-radius:12px;border:1.5px solid var(--acc);display:grid;place-items:center;flex:none">
+        <span style="font-family:'Noto Serif TC',serif;font-weight:900;font-size:22px;color:var(--acc)">卦</span></div>
+      <div><div class="hn" style="margin:0 0 3px">${F.hexName}</div><div class="ht">${F.hexText}</div></div></div>
+    ${brow('本週能量',F.energy+'%',F.energy+'%')}
+    <div class="sep"></div>
+    ${F.aspects.map((a,i)=>brow(a.name+'　'+a.stars, a.n+'.0', (a.n*20)+'%', AC[i%4])).join('')}
+    <div class="gearrow">${gearH('🎨 幸運色・'+F.color,1)}${gearH('🔢 幸運數字・'+F.num)}</div>
+    <div class="title-s" style="text-align:center;margin-top:12px">卦象週更・僅供參考，吉凶由心，行動由己</div></div>
+    <div class="bb-foot"><div class="fbtn hot">想收到每日好籤？加我 LINE</div></div></div>
+  <div class="bubble"><div class="bb-body solid">
+    <div class="title-s" style="text-align:center;margin:0 0 10px">🏮 今日吉曆・老黃曆</div>
+    <div class="paper">
+      <div class="alm-big">吉</div>
+      <div class="alm-date">${todayDateStr()}・${currentSolarTerm()}</div>
+      <div class="pline thin" style="margin-top:12px"></div>
+      <div class="alm-cols">
+        <div class="alm-col yi"><div class="ah">宜</div>${A.yi.map(t=>`<li>${t}</li>`).join('')}</div>
+        <div class="alm-col ji"><div class="ah">忌</div>${A.ji.map(t=>`<li>${t}</li>`).join('')}</div>
+      </div>
+      <div class="pline thin"></div>
+      <div class="alm-chips">
+        <span class="alm-chip">吉時・${A.hour}</span>
+        <span class="alm-chip">沖・${A.clash}</span>
+        <span class="alm-chip">五行・${A.wuxing}</span>
+      </div>
+      <div class="alm-dirs">
+        <div class="alm-dir" style="background:#FEF9E7"><span style="color:#B7791F">財神方位</span><b>${A.dirWealth}</b></div>
+        <div class="alm-dir" style="background:#EFF6FF"><span style="color:#2563EB">貴神方位</span><b>${A.dirNoble}</b></div>
+        <div class="alm-dir" style="background:#FDF2F8"><span style="color:#DB2777">喜神方位</span><b>${A.dirJoy}</b></div>
+        <div class="alm-dir" style="background:#F0FDF4"><span style="color:#16A34A">三合生肖</span><b>${A.sanhe.join('・')}</b></div>
+      </div>
+      <div class="alm-rates">
+        ${A.rates.map(r=>`<div class="arow"><span class="an">${r.name}</span><span class="adots">${
+          Array.from({length:5},(_,i)=>`<i class="${i<r.n?'on':''}"></i>`).join('')}</span></div>`).join('')}
+      </div>
+      <div class="alm-omen">
+        <div class="oh">☯ 今日籤語</div>
+        <div class="ot">「${A.omen}」</div>
+      </div>
+      <div class="pstamp"><div class="in">★ 日日好籤 ★<b>平安</b></div></div>
+    </div>
+    <div class="title-s" style="text-align:center;margin-top:10px">僅供參考・吉凶由心，行動由己</div></div>
+    <div class="bb-foot"><div class="fbtn hot">收到每日吉曆？加我 LINE</div></div></div>`;
+}
+function previewBni(){
+  const d = THEMES.bni.data, p = PERSON;
+  const AC = ['var(--mark)','var(--acc)','#F472B6','#60A5FA'];
+  const tile=(i,n,de)=>`<div class="mtile"><div class="mi">${i}</div><div class="mn">${n}</div><div class="md2">${de}</div></div>`;
+  const th=(label,color)=>`<div style="display:flex;align-items:center;gap:8px;margin:14px 0 4px">
+    <span style="font-size:10.5px;font-weight:900;color:#fff;background:${color};padding:3px 10px;border-radius:99px">${label}</span>
+    <span style="flex:1;height:1px;background:#E5E7EB"></span></div>`;
+  const tgt=(color,h,t)=>`<div style="display:flex;gap:10px;align-items:flex-start;margin:7px 0">
+    <span style="width:8px;height:8px;border-radius:50%;background:${color};flex:none;margin-top:5px"></span>
+    <span><b style="color:#1F2937;font-size:13px">${h}</b><br><span style="color:#6B7280;font-size:11px">${t}</span></span></div>`;
+  return `
+  <div class="bubble"><div class="bb-body">
+    ${eb('BNI · GIVERS GAIN®')}
+    <div style="display:flex;justify-content:center;margin:2px 0 12px">
+      <div style="background:#fff;border-radius:12px;padding:10px;width:170px">
+        <img src="https://web30.tw/fortune/BNI.png" alt="BNI" style="width:100%;display:block;object-fit:contain"></div></div>
+    <div class="b-title">華資分會・商務引薦平台</div>
+    <div class="title-s">BNI 是全球最大的商務引薦組織。華資分會採「一業一席」——每個行業只有一位代表，成員彼此成為對方的業務團隊。</div>
+    <div style="display:flex;align-items:center;gap:10px;margin:14px 0 6px">
+      <span style="font-size:12px;font-weight:900;color:var(--acc)">四大分部</span>
+      <span style="flex:1;height:1px;background:color-mix(in srgb,var(--txt) 22%,transparent)"></span></div>
+    <div class="tiles" style="margin-top:0">
+      ${tile('🤖','AI 軟體開發','軟體系統・AI 應用整合')}${tile('📣','企業行銷','品牌・廣告・數位行銷')}
+      ${tile('🏭','工廠數位轉型','製造升級・智慧工廠')}${tile('🏛️','企業工商服務','財會法務・企業顧問')}
+    </div>
+    <div class="stat-grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:12px">
+      <div class="stat"><b>40+</b><span>分會成員</span></div><div class="stat"><b>一業</b><span>僅此一席</span></div><div class="stat"><b>每週</b><span>商務例會</span></div></div>
+    <div class="sep"></div>
+    ${li('例會時間','每週四 06:30–08:30・晨型人的黃金 2 小時')}
+    ${li('核心精神','Givers Gain® 付出者收穫')}
+    ${li('運作方式','一對一深談 × 週引薦 × 來賓日')}
+    <div class="gearrow">${gearH('🤝 引薦文化',1)}${gearH('📈 業績可量化')}${gearH('🌏 全球網絡')}</div></div>
+    <div class="bb-foot"><div class="fbtn hot" style="background:#C8102E;box-shadow:0 3px 10px rgba(200,16,46,.4)">預約來賓參訪</div><div class="fbtn ghost" style="border-color:#C8102E;color:#C8102E">認識 BNI</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('WHO I AM・我是')}
+    <div class="card-top"><span class="avatar-ring"><img class="avatar" src="${p.avatar}" alt=""></span>
+      <div><div class="name">${p.name}</div><div class="org">${d.chapter}・${d.cat}</div></div></div>
+    <div class="gearrow">${gearH('🎯 '+d.cat,1)}${gearH('禹動科技整合・執行長')}${gearH('台北想像扶輪社・社長')}</div>
+    <div class="tagline">深耕數位 20 年，Make.com 官方技術夥伴。現任禹動科技整合股份有限公司執行長，幫企業把重複工作變自動化，把人留給決策。</div>
+    <div class="sep"></div>
+    <div class="eyebrow"><span>經歷速覽</span></div>
+    ${li('現任','禹動科技整合執行長・炘世紀數位董事長')}
+    ${li('2026–27 台北想像扶輪社 社長','國際扶輪 3481 地區・第 8 分區')}
+    ${li('BNI 華資分會 創始團隊・資訊長','Givers Gain® 引薦文化實踐者')}
+    ${li('20 年連續創業','滔客傳媒（2015）・GOLOOK（2010）・炘世紀（2004）')}
+    ${li('數位媒體與電商','500 萬粉絲社群・200+ 場直播導購')}
+    <div class="sep"></div>
+    <div class="rows">${rowsHtml([['LINE',p.lineId],['TEL',p.phone],['MAIL',d.email],['WEB',d.web]])}</div>
+    <div class="seal">${THEMES.bni.sealTxt}</div></div>
+    <div class="bb-foot"><div class="fbtn hot" style="background:#C8102E;box-shadow:0 3px 10px rgba(200,16,46,.4)">加我 LINE 好友</div><div class="fbtn ghost" style="border-color:#C8102E;color:#C8102E">官方網站</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('WHAT I HAVE・我有')}<div class="b-title">我有的人脈與資源</div>
+    <div class="title-s">Givers Gain®——這些是我能主動介紹給夥伴的人脈池：</div>
+    <div class="tiles">
+      ${tile('🏢','100+ 企業決策者','導入過自動化的中小企業主與二代')}${tile('🎓','200+ 學員','跨產業主管與專業工作者')}
+      ${tile('👥','自動化社團','5,000+ 社群人數')}${tile('🧑‍🏫','20+ 講師顧問群','企業級專業顧問・FDE 自動化導入')}
+      ${tile('⚙️','扶輪×公協會','3481 地區社長圈・理監事')}${tile('📺','數位媒體圈','500 萬粉絲團・直播資源')}
+    </div>
+    <div class="sep"></div>
+    ${li('想接觸中小企業主','我的客戶群與學員裡直接對接')}
+    ${li('想要講師舞台／曝光','課程、直播、粉絲團可安排合作')}
+    ${li('想進公協會體系','扶輪與商會人脈引薦入場')}
+    ${li('顧問輔導公司','多家企業管顧公司合作資源')}</div>
+    <div class="bb-foot"><div class="fbtn hot" style="background:#C8102E;box-shadow:0 3px 10px rgba(200,16,46,.4)">告訴我你想認識誰</div></div></div>
+  <div class="bubble"><div class="bb-body solid">
+    <div class="title-s" style="text-align:center;margin:0 0 10px">🤝 WHAT I WANT・我要的引薦</div>
+    <div class="paper">
+      <div class="phead">引 薦 委 託 單</div>
+      <div class="psub">REFERRAL REQUEST・三層引薦・${d.chapter}</div>
+      <div class="pline" style="border-color:#B50E29;border-top-width:2px"></div>
+      ${th('短期引薦・本週可給','#B50E29')}
+      ${tgt('#B50E29','50–200 人企業主／二代','有數位轉型壓力、想導入 AI')}
+      ${tgt('#B50E29','人資・營運主管','部門重複作業多、常態加班')}
+      ${th('中期引薦・本季布局','#D97706')}
+      ${tgt('#D97706','連鎖門市／電商品牌','跨店資料整合、客服自動化')}
+      ${tgt('#D97706','公協會・企業大學','想開 AI 實戰課程與認證')}
+      ${th('夢幻引薦・年度目標','#7C3AED')}
+      ${tgt('#7C3AED','上市櫃集團 數位轉型長（CDO／CIO）','一場企業內訓，開啟長期顧問合作')}
+      ${tgt('#7C3AED','海外經銷與代理商','Smart4A 方案出海・共拓華語市場')}
+      <div class="pline thin"></div>
+      <div style="font-size:11px;color:#6B7280;margin-top:8px">一句話引薦我：</div>
+      <div style="font-size:13.5px;font-weight:900;color:#B50E29;margin-top:2px">「他能讓公司員工少加班、把重複工作變自動化，達到降本增效的成果。」</div>
+      <div class="pstamp" style="border-color:rgba(181,14,41,.7);color:rgba(181,14,41,.85)">
+        <div class="in">★ GIVERS GAIN ★<b style="color:#B50E29">感謝引薦</b></div></div>
+    </div>
+    <div class="title-s" style="text-align:center;margin-top:10px">引薦成交，我必當面致謝＋回報進度</div></div>
+    <div class="bb-foot"><div class="fbtn hot" style="background:#C8102E;box-shadow:0 3px 10px rgba(200,16,46,.4)">我想引薦朋友給你</div><div class="fbtn ghost" style="border-color:#C8102E;color:#C8102E">先約一對一深談</div></div></div>
+  <div class="bubble"><div class="bb-body">
+    ${eb('SMART4A SERVICES')}<div class="b-title">企業培訓 × 導入服務</div>
+    <div class="title-s">整合 AI・API・Analytics・Automation 四大技術，Make.com 官方認證技術夥伴。</div>
+    <div style="display:flex;align-items:center;gap:10px;margin:14px 0 6px">
+      <span style="font-size:12px;font-weight:900;color:var(--acc)">🎓 企業培訓</span>
+      <span style="flex:1;height:1px;background:color-mix(in srgb,var(--txt) 22%,transparent)"></span></div>
+    ${li('FDE 四階段課程','蓋房子→水電→管家→員工，養成企業自動化架構師')}
+    ${li('超級個體 Agent Skill 養成班','打造個人 AI 分身，Skill＋Memory 實戰')}
+    ${li('智慧客服／助理 DIY 實戰營','從設計到上線，非工程師也能完成')}
+    <div style="display:flex;align-items:center;gap:10px;margin:14px 0 6px">
+      <span style="font-size:12px;font-weight:900;color:var(--acc)">🛠 導入服務</span>
+      <span style="flex:1;height:1px;background:color-mix(in srgb,var(--txt) 22%,transparent)"></span></div>
+    ${li('90 天企業陪跑','顧問駐點＋週會推進，導入即落地')}
+    ${li('自動化系統建置','Make／n8n／Dify 客製流程與系統整合')}
+    ${li('AI Agent 職訓中心','企業專屬 AI 員工的訓練與部署')}
+    <div style="display:flex;align-items:center;gap:10px;margin:14px 0 6px">
+      <span style="font-size:12px;font-weight:900;color:var(--acc)">📦 重要產品</span>
+      <span style="flex:1;height:1px;background:color-mix(in srgb,var(--txt) 22%,transparent)"></span></div>
+    <div class="tiles" style="margin-top:0">
+      ${tile('🧩','make.fan','API 套件市集・亞洲在地 API 整合')}${tile('🏢','Smart4A 企業 OS','人資・排程・社群發布模組化套件')}
+      ${tile('🧭','SPEAK 治理框架','Agent 權限與治理方法論')}${tile('🧠','M8D 智慧架構','Make 骨架×n8n 神經×Dify 大腦')}
+    </div>
+</div>
+    <div class="bb-foot"><div class="fbtn hot" style="background:#C8102E;box-shadow:0 3px 10px rgba(200,16,46,.4)">預約免費健檢</div><div class="fbtn ghost" style="border-color:#C8102E;color:#C8102E">官方網站</div></div></div>`;
+}
+
+const PREVIEWS = { smart4a:previewSmart4a, rotary:previewRotary, bni:previewBni, morning:previewMorning };
+
+function renderCityChips(){
+  const row = $('cityRow');
+  if(activeTheme!=='morning'){ row.style.display='none'; return; }
+  row.style.display='flex';
+  row.innerHTML = Object.entries(CITIES).map(([key,c])=>`
+    <button class="chip ${activeCity===key?'active':''}" data-c="${key}">📍 ${c.label}</button>`).join('');
+  row.querySelectorAll('.chip').forEach(b=>
+    b.addEventListener('click', async ()=>{
+      activeCity = b.dataset.c;
+      renderCityChips();
+      LIVE.weather = null; switchVariant(sel.morning);
+      await fetchWeather(); switchVariant(sel.morning);
+    }));
+}
+
+/* ================= 主題／變體切換 ================= */
+function applyCss(css){
+  const r = document.documentElement.style;
+  for(const [k,v] of Object.entries(css)) r.setProperty('--'+k, v);
+}
+function renderVariantChips(){
+  const V = THEMES[activeTheme].variants;
+  $('variantRow').innerHTML = Object.entries(V).map(([key,v])=>`
+    <button class="chip ${sel[activeTheme]===key?'active':''}" data-v="${key}">
+      <span class="sw" style="background:linear-gradient(135deg,${v.css.c1} 40%,${v.css.acc})"></span>${v.label}
+    </button>`).join('');
+  $('variantRow').querySelectorAll('.chip').forEach(b=>
+    b.addEventListener('click', ()=>switchVariant(b.dataset.v)));
+}
+function switchVariant(v){
+  sel[activeTheme] = v;
+  applyCss(THEMES[activeTheme].variants[v].css);
+  renderVariantChips();
+  renderCityChips();
+  const deck = $('deck');
+  deck.innerHTML = PREVIEWS[activeTheme]();
+  const n = ['','一','二','三','四','五','六'][ deck.querySelectorAll('.bubble').length ] || '';
+  $('hint').textContent = `${THEMES[activeTheme].label}｜${THEMES[activeTheme].variants[v].label}風格 — 左右滑動預覽${n}張卡片`;
+}
+function switchTheme(t){
+  activeTheme = t;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.t===t));
+  switchVariant(sel[t]);
+  $('deck').scrollLeft = 0;
+  /* 早安圖：新聞尚未取得就自動補抓，抓到後重繪 */
+  if(t==='morning' && !LIVE.news && !switchTheme._newsBusy){
+    switchTheme._newsBusy = true;
+    fetchNews().then(()=>{
+      switchTheme._newsBusy = false;
+      if(activeTheme==='morning') switchVariant(sel.morning);
+    });
+  }
+}
+document.querySelectorAll('.tab').forEach(b=>
+  b.addEventListener('click', ()=>switchTheme(b.dataset.t)));
+
+/* ================= 動作 ================= */
+let liffReady = false;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+$('btnShare').addEventListener('click', async ()=>{
+  if(!liffReady){ toast('LIFF 尚未就緒，請在 LINE 內開啟'); return; }
+  if(!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
+  if(!liff.isApiAvailable('shareTargetPicker')){
+    toast('shareTargetPicker 未開啟：LINE Developers → LIFF 應用程式設定 → 打開 shareTargetPicker 開關');
+    return;
+  }
+  try{
+    const res = await liff.shareTargetPicker([ buildMessage() ]);
+    const T = THEMES[activeTheme];
+    toast(res ? `已送出「${T.label}｜${T.variants[sel[activeTheme]].label}」名片 ✓` : '已取消分享');
+  }catch(err){ toast('分享失敗：'+err.message); }
+});
+
+$('btnSendHere').addEventListener('click', async ()=>{
+  if(!liffReady){ toast('LIFF 尚未就緒'); return; }
+  const ctx = liff.getContext();
+  if(!ctx || !['utou','room','group','square_chat'].includes(ctx.type)){
+    toast('此按鈕需「從聊天室內開啟連結」才能使用'); return;
+  }
+  try{
+    await liff.sendMessages([ buildMessage() ]);
+    toast('已傳到目前聊天室 ✓');
+    liff.closeWindow();
+  }catch(err){ toast('傳送失敗：'+err.message); }
+});
+
+/* ================= 初始化 ================= */
+(async function init(){
+  switchTheme('smart4a');
+  refreshLive();
+  const s = $('liffStatus');
+  try{
+    await liff.init({ liffId: LIFF_ID });
+    liffReady = true;
+    s.textContent = liff.isInClient() ? 'LINE 內開啟 ✓' : '外部瀏覽器';
+    s.classList.add('ok');
+  }catch(err){ s.textContent = 'LIFF 初始化失敗'; console.error(err); }
+})();
+</script>
+</body>
+</html>
